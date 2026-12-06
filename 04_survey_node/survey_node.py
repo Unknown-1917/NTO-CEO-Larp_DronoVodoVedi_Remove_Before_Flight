@@ -689,8 +689,38 @@ class SurveyNode:
             self._vote(rec, bgr, cam)
             time.sleep(0.25)
         self._publish_insulators()
+
+        # Если с одной стороны не видно ни одного цвета - облетаем опору по кругу.
+        if all(rec.decided(n) is None for n in TS.INSULATOR_NUMBERS):
+            self.log.warn(f"опора #{rec.tower_id}: цвета не видны, облёт по кругу")
+            self._orbit_tower(rec)
+
         desc = ", ".join(f"{n}:{(rec.decided(n) or ('?', 0))[0]}" for n in TS.INSULATOR_NUMBERS)
         self.log.info(f"опора #{rec.tower_id}: изоляторы {desc}")
+
+    def _orbit_tower(self, rec: LG.TowerRecord):
+        """Запасной осмотр: четыре точки вокруг опоры, если сбоку изоляторы не видны."""
+        a = self.a
+        for k in range(4):
+            self._check()
+            ang = k * math.pi / 2.0
+            n = (math.cos(ang), math.sin(ang))
+            vx = rec.x + n[0] * 1.6
+            vy = rec.y + n[1] * 1.6
+            yaw = math.atan2(-n[1], -n[0])
+            self._goto_view(vx, vy, yaw)
+            for _ in range(3):
+                self._check()
+                try:
+                    bgr, cam = self._camera_view(self.front_cam, "front")
+                except Exception:  # noqa: BLE001
+                    continue
+                pl = LP.find_plate(bgr, cam, (rec.x, rec.y), n)
+                if pl.visible:
+                    rec.face = n
+                self._vote(rec, bgr, cam)
+                time.sleep(0.2)
+            self._publish_insulators()
 
     def _vote(self, rec: LG.TowerRecord, bgr, cam):
         obs = LP.classify_slots(bgr, cam, (rec.x, rec.y), rec.face)
