@@ -228,7 +228,8 @@ def known_marker_mask(cam: CameraView, markers_xy: Sequence[Tuple[float, float]]
 
 def detect_top_dots(bgr: np.ndarray, cam: CameraView, quads: Optional[Sequence[np.ndarray]] = None,
                     plane_z: float = TS.DOT_PLANE_Z, border: int = 6,
-                    markers_xy: Optional[Sequence[Tuple[float, float]]] = None) -> List[Dot]:
+                    markers_xy: Optional[Sequence[Tuple[float, float]]] = None,
+                    include_black: bool = True) -> List[Dot]:
     """Находит верхние изоляторы (чёрные/коричневые/красные «кружки» диаметром 0.10 м).
 
     Положение пересчитывается в плоскость z=plane_z (верхняя часть изолятора) по позе камеры.
@@ -251,7 +252,8 @@ def detect_top_dots(bgr: np.ndarray, cam: CameraView, quads: Optional[Sequence[n
     open_k = max(2, int(round(0.22 * d_px)))
 
     dots: List[Dot] = []
-    for color in COLORS:
+    # Чёрные клетки ArUco дают много ложных точек, поэтому чёрный можно отключить.
+    for color in (COLORS if include_black else ("brown", "red")):
         m = masks[color].copy()
         if color == "black":
             m[mm > 0] = 0
@@ -260,7 +262,7 @@ def detect_top_dots(bgr: np.ndarray, cam: CameraView, quads: Optional[Sequence[n
         m[:, :border] = 0
         m[:, -border:] = 0
         # чёрные клетки маркеров мельче изоляторов: для чёрного поднимаю нижний порог площади
-        min_area = 0.45 * a0 if color == "black" else 0.18 * a0
+        min_area = 0.70 * a0 if color == "black" else 0.18 * a0
         for b in _blobs(m, open_k, min_area, 2.4 * a0):
             if b.touches_border:
                 continue

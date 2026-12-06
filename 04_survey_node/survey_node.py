@@ -137,6 +137,7 @@ class SurveyNode:
 
         self.markers_xy = load_map_markers(Path(args.map))
         self.arena = load_arena()
+        self.detect_black_top = False
         xs = [m[0] for m in self.markers_xy]
         ys = [m[1] for m in self.markers_xy]
         self.region = (min(xs) + 0.5, max(xs) - 0.5, min(ys) + 0.5, max(ys) - 0.5)
@@ -519,7 +520,8 @@ class SurveyNode:
             except Exception as e:  # noqa: BLE001
                 self.log.warn(f"кадр нижней камеры: {e}")
                 continue
-            dots = LP.detect_top_dots(bgr, cam, markers_xy=self.markers_xy)
+            dots = LP.detect_top_dots(bgr, cam, markers_xy=self.markers_xy,
+                                      include_black=getattr(self, "detect_black_top", True))
             with self._lock:
                 self.dotmap.add_dots(dots)
             self._save("top", bgr)
