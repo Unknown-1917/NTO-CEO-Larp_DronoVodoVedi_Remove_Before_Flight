@@ -53,7 +53,7 @@ source ~/lep_nto/env.sh
 
 ## Запуск
 
-Сгенерировать новый мир (необязательно):
+Сгенерировать новый мир:
 
 ```bash
 python3 03_world_generation/generate_world.py
