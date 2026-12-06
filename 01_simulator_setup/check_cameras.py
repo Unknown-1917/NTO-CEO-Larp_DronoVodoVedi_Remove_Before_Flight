@@ -83,18 +83,27 @@ def main():
                 else:
                     print("  [WARN] ArUco-маркеров не видно: на земле камера видит только часть ближайшего маркера")
         frame = (img.header.frame_id if img else f"{cam}_link") or f"{cam}_link"
-        try:
-            tr = buf.lookup_transform("odom", frame, Time())
-            R = quat_to_R((tr.transform.rotation.x, tr.transform.rotation.y, tr.transform.rotation.z, tr.transform.rotation.w))
-            z = R[:, 2]
-            t = tr.transform.translation
-            print(f"     поза в map: ({t.x:.2f}, {t.y:.2f}, {t.z:.2f}); ось взгляда (z кадра) = ({z[0]:.2f}, {z[1]:.2f}, {z[2]:.2f})")
-            if cam == "main_camera":
-                line(z[2] < -0.8, "нижняя камера смотрит вниз")
-            else:
-                line(abs(z[2]) < 0.35, "передняя камера смотрит горизонтально")
-        except Exception as e:  # noqa: BLE001
-            line(False, f"TF odom -> {frame}: {e}")
+        tr = None
+        root = None
+        last_err = None
+        for candidate in ("base_link", "odom", "map"):
+            try:
+                tr = buf.lookup_transform(candidate, frame, Time())
+                root = candidate
+                break
+            except Exception as e:  # noqa: BLE001
+                last_err = e
+        if tr is None:
+            line(False, f"TF base_link/odom/map -> {frame}: {last_err}")
+            continue
+        R = quat_to_R((tr.transform.rotation.x, tr.transform.rotation.y, tr.transform.rotation.z, tr.transform.rotation.w))
+        z = R[:, 2]
+        t = tr.transform.translation
+        print(f"     поза в {root}: ({t.x:.2f}, {t.y:.2f}, {t.z:.2f}); ось взгляда (z кадра) = ({z[0]:.2f}, {z[1]:.2f}, {z[2]:.2f})")
+        if cam == "main_camera":
+            line(z[2] < -0.8, "нижняя камера смотрит вниз")
+        else:
+            line(abs(z[2]) < 0.35, "передняя камера смотрит горизонтально")
 
     print(f"\nСнимки: {args.save}")
     print("ИТОГ:", "всё хорошо" if bad == 0 else f"проблем: {bad}")

@@ -533,6 +533,8 @@ class SurveyNode:
         for h in hyps:
             if zone is not None and not zone.lep_zone.contains(h.x, h.y):
                 continue
+            if math.hypot(h.x - self.start_xy[0], h.y - self.start_xy[1]) < 2.0:
+                continue
             if any(math.hypot(h.x - r.x, h.y - r.y) < 0.8 for r in self.records):
                 continue
             if any(math.hypot(h.x - rx, h.y - ry) < 0.8 for rx, ry in self.rejected):
