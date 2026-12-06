@@ -37,7 +37,7 @@
 
 ```bash
 cd ~
-git clone <адрес-репозитория> lep_nto
+git clone https://github.com/Unknown-1917/NTO-CEO-Larp_DronoVodoVedi_Remove_Before_Flight.git lep_nto
 cd lep_nto
 bash 01_simulator_setup/setup_simulator.sh
 ```
