@@ -342,6 +342,43 @@ def find_plate(bgr: np.ndarray, cam: CameraView, centre_xy: Tuple[float, float],
 
 
 @dataclass
+class PlateDetection:
+    """Синяя табличка, найденная по всему кадру (без известного центра опоры)."""
+    x: float
+    y: float
+    face: Tuple[float, float]
+    score: float
+    uv: Tuple[float, float]
+
+
+def find_plates_full(bgr: np.ndarray, cam: CameraView, min_area: float = 12.0) -> List[PlateDetection]:
+    """Ищет синие таблички по всему кадру и оценивает центр опоры по размеру таблички."""
+    masks = color_masks(bgr)
+    out: List[PlateDetection] = []
+    for b in _blobs(masks["blue"], 2, min_area, 20000):
+        if b.touches_border or b.w < 4 or b.h < 4:
+            continue
+        fill = b.area / max(1.0, b.w * b.h)
+        aspect = b.w / max(1.0, b.h)
+        if fill < 0.35 or aspect < 0.35 or aspect > 2.8:
+            continue
+        depth = cam.fx * TS.PLATE_SIZE / max(float(max(b.w, b.h)), 1.0)
+        S = cam.point_at_depth(b.cx, b.cy, depth)
+        if abs(float(S[2]) - TS.PLATE_CENTER_Z) > 0.8:
+            continue
+        nx, ny = float(cam.origin[0] - S[0]), float(cam.origin[1] - S[1])
+        n = math.hypot(nx, ny)
+        if n < 1e-3:
+            continue
+        face = (nx / n, ny / n)
+        plate_x = TS.plate_front_distance()
+        x = float(S[0] - face[0] * plate_x)
+        y = float(S[1] - face[1] * plate_x)
+        out.append(PlateDetection(x, y, face, float(b.area), (b.cx, b.cy)))
+    return out
+
+
+@dataclass
 class SlotObservation:
     number: int
     color: Optional[str]

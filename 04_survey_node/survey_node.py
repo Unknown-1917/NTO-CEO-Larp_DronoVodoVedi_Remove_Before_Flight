@@ -140,6 +140,7 @@ class SurveyNode:
         self.markers_xy = load_map_markers(Path(args.map))
         self.arena = load_arena()
         self.detect_black_top = True
+        self.use_plate_scan = True
         xs = [m[0] for m in self.markers_xy]
         ys = [m[1] for m in self.markers_xy]
         self.region = (min(xs) + 0.5, max(xs) - 0.5, min(ys) + 0.5, max(ys) - 0.5)
@@ -493,9 +494,12 @@ class SurveyNode:
         self._nav(p0.x, p0.y, a.z_scan, yaw=0.0, speed=0.8)
 
         expected = a.towers
-        # Один проход по карте: нашли точки - дальше летим только к ним.
-        self._scan_pass()
-        self._finalize_hypotheses(expected)
+        if getattr(self, "use_plate_scan", False):
+            self._scan_plates(expected)
+        else:
+            # Старый обзор сверху (используется офлайн-тестами).
+            self._scan_pass()
+            self._finalize_hypotheses(expected)
         self._inspect_pending()
         confirmed = [r for r in self.records if r.face_confirmed]
         self.log.info(f"подтверждено опор: {len(confirmed)}/{expected}")
@@ -512,6 +516,41 @@ class SurveyNode:
     def _passes(self):
         a = self.a
         return [(a.z_scan, a.spacing, False)]
+
+    def _scan_plates(self, expected: int):
+        """Один проход по карте: ищем синие таблички передней камерой."""
+        a = self.a
+        z = 1.6
+        self._set("scan", "Поиск опор по синим табличкам")
+        self._climb_here(z)
+        x0, x1, y0, y1 = self.region
+        wps = LG.grid_waypoints(x0, x1, y0, y1, 4.0, False, self.start_xy)
+        found: List[Tuple[float, float, Tuple[float, float]]] = []
+        for i, (x, y) in enumerate(wps):
+            self._check()
+            for k in range(4):
+                yaw = k * math.pi / 2.0
+                self._nav(x, y, z, yaw=yaw, speed=0.6)
+                self._sleep(0.25)
+                for _ in range(2):
+                    self._check()
+                    try:
+                        bgr, cam = self._camera_view(self.front_cam, "front")
+                    except Exception as e:  # noqa: BLE001
+                        self.log.warn(f"кадр передней камеры: {e}")
+                        continue
+                    for d in LP.find_plates_full(bgr, cam):
+                        if all(math.hypot(d.x - fx, d.y - fy) > 0.8 for fx, fy, _ in found):
+                            found.append((d.x, d.y, d.face))
+                    self._save("plate_scan", bgr)
+            self.message = f"Поиск табличек: точка {i + 1}/{len(wps)}, найдено опор: {len(found)}"
+            if len(found) >= expected:
+                break
+        self.pending = [
+            LG.TowerHypothesis(x, y, (-face[1], face[0]), 5, ("brown", "brown"))
+            for x, y, face in found[:expected]
+        ]
+        self.log.info("кандидаты по табличкам: " + ", ".join(f"({h.x:.2f},{h.y:.2f})" for h in self.pending))
 
     def _scan_pass(self):
         passes = self._passes()
