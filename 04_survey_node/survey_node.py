@@ -137,7 +137,7 @@ class SurveyNode:
 
         self.markers_xy = load_map_markers(Path(args.map))
         self.arena = load_arena()
-        self.detect_black_top = False
+        self.detect_black_top = True
         xs = [m[0] for m in self.markers_xy]
         ys = [m[1] for m in self.markers_xy]
         self.region = (min(xs) + 0.5, max(xs) - 0.5, min(ys) + 0.5, max(ys) - 0.5)
@@ -470,15 +470,12 @@ class SurveyNode:
         self._nav(p0.x, p0.y, a.z_scan, yaw=0.0, speed=0.8)
 
         expected = a.towers
-        while True:
-            self._check()
-            self._scan_pass()
-            self._finalize_hypotheses(expected)
-            self._inspect_pending()
-            confirmed = [r for r in self.records if r.face_confirmed]
-            self.log.info(f"подтверждено опор: {len(confirmed)}/{expected} (проход {self.pass_idx})")
-            if len(confirmed) >= expected or self.pass_idx >= len(self._passes()):
-                break
+        # Один проход по карте: нашли точки - дальше летим только к ним.
+        self._scan_pass()
+        self._finalize_hypotheses(expected)
+        self._inspect_pending()
+        confirmed = [r for r in self.records if r.face_confirmed]
+        self.log.info(f"подтверждено опор: {len(confirmed)}/{expected}")
 
         # возврат и посадка
         self._set("return", "Возврат в точку старта")
@@ -491,7 +488,7 @@ class SurveyNode:
     # обзор сверху
     def _passes(self):
         a = self.a
-        return [(a.z_scan, a.spacing, False), (a.z_scan - 1.0, a.spacing * 0.8, True)]
+        return [(a.z_scan, a.spacing, False)]
 
     def _scan_pass(self):
         passes = self._passes()
