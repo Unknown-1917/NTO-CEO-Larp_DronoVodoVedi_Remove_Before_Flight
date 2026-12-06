@@ -690,9 +690,13 @@ class SurveyNode:
             time.sleep(0.25)
         self._publish_insulators()
 
-        # Если с одной стороны не видно ни одного цвета - облетаем опору по кругу.
-        if all(rec.decided(n) is None for n in TS.INSULATOR_NUMBERS):
-            self.log.warn(f"опора #{rec.tower_id}: цвета не видны, облёт по кругу")
+        # Если цвет не определён или определён неуверенно - облетаем опору по кругу.
+        def uncertain(n):
+            d = rec.decided(n)
+            return d is None or d[1] < 0.55
+
+        if any(uncertain(n) for n in TS.INSULATOR_NUMBERS):
+            self.log.warn(f"опора #{rec.tower_id}: цвета не уверены, облёт по кругу")
             self._orbit_tower(rec)
 
         desc = ", ".join(f"{n}:{(rec.decided(n) or ('?', 0))[0]}" for n in TS.INSULATOR_NUMBERS)
