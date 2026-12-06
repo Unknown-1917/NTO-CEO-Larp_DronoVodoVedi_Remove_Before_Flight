@@ -388,21 +388,26 @@ class SurveyNode:
         if not getattr(self, "_fcu_wait_enabled", False):
             return
         t0 = time.monotonic()
+        state_since = None
         while time.monotonic() - t0 < timeout:
             self._check()
             s = getattr(self, "_fcu_state", None)
             if s is None or not s.connected or s.armed:
+                state_since = None
                 time.sleep(0.2)
                 continue
+            if state_since is None:
+                state_since = time.monotonic()
             pose = getattr(self, "_local_pose", None)
             pose_ok = pose is not None and all(
                 math.isfinite(v) for v in (pose.pose.position.x, pose.pose.position.y, pose.pose.position.z)
             )
-            if pose_ok:
+            # Если позиция не приходит (QoS/задержка), через 10 с всё равно пробуем взлететь.
+            if pose_ok or time.monotonic() - state_since > 10.0:
                 time.sleep(2.0)
                 return
             time.sleep(0.2)
-        raise MissionAbort("error", "FCU не готов: нет локальной позиции или дрон уже в полёте")
+        raise MissionAbort("error", "FCU не готов: нет /mavros/state или дрон уже в полёте")
 
     def _ensure_flight_mode(self, timeout=10.0):
         """Если PX4 завис в AUTO.LAND/AUTO.RTL, переключаем его в POSCTL."""
