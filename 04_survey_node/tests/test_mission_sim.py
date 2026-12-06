@@ -133,6 +133,7 @@ def run(seed, verbose=False):
     node._abort_reason = "stop"
     node._task = None
     node._mission = None
+    node.arena = arena
     node.markers_xy = [(m["x"], m["y"]) for m in arena.markers()]
     xs = [m[0] for m in node.markers_xy]
     ys = [m[1] for m in node.markers_xy]

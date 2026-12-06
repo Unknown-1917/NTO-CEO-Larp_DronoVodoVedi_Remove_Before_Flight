@@ -265,7 +265,8 @@ def detect_top_dots(bgr: np.ndarray, cam: CameraView, quads: Optional[Sequence[n
             aspect = b.w / max(1.0, b.h)
             if aspect > 2.0 or aspect < 0.5:
                 continue
-            if b.area / max(1.0, b.w * b.h) < 0.45:      # диск/полудиск, а не рамка или тонкая линия
+            fill = b.area / max(1.0, b.w * b.h)
+            if fill < 0.45 or fill > 0.90:      # диск, а не рамка/тонкая линия или квадратная клетка маркера
                 continue
             p = cam.intersect_plane_z(b.cx, b.cy, plane_z)
             if p is None:

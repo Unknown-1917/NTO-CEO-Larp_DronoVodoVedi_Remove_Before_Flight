@@ -23,6 +23,7 @@ sys.path.insert(0, str(HERE))
 
 from lep_common import GENERATED_DIR  # noqa: E402
 from lep_common import tower_spec as TS  # noqa: E402
+from lep_common.config import load_arena  # noqa: E402
 import lep_logic as LG  # noqa: E402
 import lep_perception as LP  # noqa: E402
 
@@ -135,6 +136,7 @@ class SurveyNode:
         self.drone.create_timer(0.5, self._tick)
 
         self.markers_xy = load_map_markers(Path(args.map))
+        self.arena = load_arena()
         xs = [m[0] for m in self.markers_xy]
         ys = [m[1] for m in self.markers_xy]
         self.region = (min(xs) + 0.5, max(xs) - 0.5, min(ys) + 0.5, max(ys) - 0.5)
@@ -460,10 +462,10 @@ class SurveyNode:
 
     def _mission_body(self):
         a = self.a
-        self._set("takeoff", "Ожидание позиции и взлёт")
+        self._set("takeoff", "Взлёт для инициализации локализации")
+        self._nav(0.0, 0.0, a.takeoff_rel, frame="base_link", speed=0.6)
         p0 = self._wait_pose()
         self.start_xy = (p0.x, p0.y)
-        self._nav(0.0, 0.0, a.takeoff_rel, frame="base_link", speed=0.6)
         self._nav(p0.x, p0.y, a.z_scan, yaw=0.0, speed=0.8)
 
         expected = a.towers
@@ -527,7 +529,10 @@ class SurveyNode:
         with self._lock:
             hyps = LG.find_towers(self.dotmap.clusters)
         out = []
+        zone = getattr(self, "arena", None)
         for h in hyps:
+            if zone is not None and not zone.lep_zone.contains(h.x, h.y):
+                continue
             if any(math.hypot(h.x - r.x, h.y - r.y) < 0.8 for r in self.records):
                 continue
             if any(math.hypot(h.x - rx, h.y - ry) < 0.8 for rx, ry in self.rejected):
@@ -581,8 +586,10 @@ class SurveyNode:
     def _inspect_tower(self, h: LG.TowerHypothesis):
         a = self.a
         centre = [h.x, h.y]
-        line = self._line_dir((h.x, h.y))
-        normal = LG.refine_normal(h.normals[0], line)
+        normal = h.normals[0]
+        if len(self.records) >= 2:
+            line = self._line_dir((h.x, h.y))
+            normal = LG.refine_normal(normal, line)
         others = [(r.x, r.y) for r in self.records] + [(o.x, o.y) for o in self.pending if o is not h]
         self._set("inspect", f"Осмотр опоры ({h.x:.2f}, {h.y:.2f})")
 
