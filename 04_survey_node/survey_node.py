@@ -630,10 +630,9 @@ class SurveyNode:
                 self._save(f"front_s{side}_{'plate' if pl.visible else 'noplate'}", bgr)
                 time.sleep(0.25)
             self.log.info(f"сторона {side:+d}: табличка видна на {vis}/{frames} кадрах")
-            if frames and vis >= max(2, math.ceil(0.4 * frames)):
+            if frames and vis >= max(2, math.ceil(0.4 * frames)) and face_side is None:
                 face_side = side
                 plate_centres = centres
-                break
 
         if face_side is None:
             self.log.warn(f"опора ({h.x:.2f},{h.y:.2f}): табличка не найдена ни с одной стороны - отбрасываю кандидата")
