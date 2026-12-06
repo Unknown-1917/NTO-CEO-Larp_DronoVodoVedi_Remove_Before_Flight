@@ -27,7 +27,19 @@
 Каталог `generated/` создаётся скриптами. В git его хранить не нужно.
 
 ## Подготовка
+### Ubuntu в VMware
 
+1. Скачай образ симулятора в формате `.ova` с
+   [klever-doc.tech](https://klever-doc.tech/).
+2. Открой VMware Workstation Pro: **File -> Open** и выбери `.ova`.
+3. Перед первым запуском открой **Edit virtual machine settings**:
+   - **Processors -> Virtualization Engine** - сними галочку
+     `Virtualize Intel VT-x/EPT or AMD-V/RVI`;
+   - **Display** - поставь видеопамять 1 ГБ или больше, включи 3D-ускорение.
+4. Нажми **Power on this virtual machine**.
+5. При первом запуске Ubuntu выбери язык, часовой пояс и создай пользователя.
+   Логин и пароль понадобятся для `sudo`.
+6. Открой терминал.
 Нужна виртуальная машина с Clover2, ROS 2 Jazzy и Gazebo Harmonic. Обычно в ней
 уже есть рабочее пространство `~/clover2-dev`. Также нужны `git`, `numpy`,
 `opencv-python` с модулем `aruco` и `pyyaml`.
@@ -49,20 +61,6 @@ bash 01_simulator_setup/setup_simulator.sh
 ```bash
 source ~/lep_nto/env.sh
 ```
-### Ubuntu в VMware
-
-1. Скачай образ симулятора в формате `.ova` с
-   [klever-doc.tech](https://klever-doc.tech/).
-2. Открой VMware Workstation Pro: **File -> Open** и выбери `.ova`.
-3. Перед первым запуском открой **Edit virtual machine settings**:
-   - **Processors -> Virtualization Engine** - сними галочку
-     `Virtualize Intel VT-x/EPT or AMD-V/RVI`;
-   - **Display** - поставь видеопамять 1 ГБ или больше, включи 3D-ускорение.
-4. Нажми **Power on this virtual machine**.
-5. При первом запуске Ubuntu выбери язык, часовой пояс и создай пользователя.
-   Логин и пароль понадобятся для `sudo`.
-6. Открой терминал.
-
 Все команды ниже выполняются **в Ubuntu**, а не в PowerShell. В PowerShell нет
 `sudo` и `apt`.
 
@@ -87,7 +85,6 @@ cd ~/lep_nto
 source env.sh
 ros2 launch ~/lep_nto/01_simulator_setup/launch/lep_sim.launch.py
 ```
-@@ -72,13 +74,19 @@
 Проверить камеры:
 ```bash
 cd ~/lep_nto
@@ -102,7 +99,6 @@ source env.sh
 python3 04_survey_node/survey_node.py
 ```
 Она ждёт команду старта. Чтобы начать сразу, добавьте `--autostart`.
-@@ -86,7 +94,9 @@
 Запустить веб-панель:
 ```bash
 cd ~/lep_nto
