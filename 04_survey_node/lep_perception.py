@@ -262,7 +262,7 @@ def detect_top_dots(bgr: np.ndarray, cam: CameraView, quads: Optional[Sequence[n
         m[:, :border] = 0
         m[:, -border:] = 0
         # чёрные клетки маркеров мельче изоляторов: для чёрного поднимаю нижний порог площади
-        min_area = 0.45 * a0 if color == "black" else 0.18 * a0
+        min_area = 0.70 * a0 if color == "black" else 0.18 * a0
         for b in _blobs(m, open_k, min_area, 2.4 * a0):
             if b.touches_border:
                 continue
