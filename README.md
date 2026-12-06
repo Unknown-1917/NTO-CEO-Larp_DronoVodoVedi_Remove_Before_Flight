@@ -52,16 +52,16 @@ source ~/lep_nto/env.sh
 ### Ubuntu в VMware
 
 1. Скачай образ симулятора в формате `.ova` с
-   [klever-doc.tech](https://klever-doc.tech/) или возьми образ, выданный организаторами.
+   [klever-doc.tech](https://klever-doc.tech/).
 2. Открой VMware Workstation Pro: **File -> Open** и выбери `.ova`.
 3. Перед первым запуском открой **Edit virtual machine settings**:
-   - **Processors -> Virtualization Engine** — сними галочку
+   - **Processors -> Virtualization Engine** - сними галочку
      `Virtualize Intel VT-x/EPT or AMD-V/RVI`;
-   - **Display** — поставь видеопамять 1 ГБ или больше, включи 3D-ускорение.
+   - **Display** - поставь видеопамять 1 ГБ или больше, включи 3D-ускорение.
 4. Нажми **Power on this virtual machine**.
 5. При первом запуске Ubuntu выбери язык, часовой пояс и создай пользователя.
    Логин и пароль понадобятся для `sudo`.
-6. Открой терминал сочетанием `Ctrl+Alt+T`.
+6. Открой терминал.
 
 Все команды ниже выполняются **в Ubuntu**, а не в PowerShell. В PowerShell нет
 `sudo` и `apt`.
