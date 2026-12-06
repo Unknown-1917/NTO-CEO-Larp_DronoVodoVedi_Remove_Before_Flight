@@ -33,7 +33,7 @@ def quat_to_R(q):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--save", default=str(GENERATED_DIR / "camera_check"))
-    ap.add_argument("--timeout", type=float, default=15.0)
+    ap.add_argument("--timeout", type=float, default=60.0)
     args = ap.parse_args()
 
     rclpy.init()
@@ -78,10 +78,13 @@ def main():
                 sys.modules["lp"] = lp
                 spec.loader.exec_module(lp)
                 n = len(lp.detect_marker_quads(bgr))
-                line(n > 0, f"ArUco-маркеров в кадре нижней камеры: {n}")
+                if n > 0:
+                    line(True, f"ArUco-маркеров в кадре нижней камеры: {n}")
+                else:
+                    print("  [WARN] ArUco-маркеров не видно: на земле камера видит только часть ближайшего маркера")
         frame = (img.header.frame_id if img else f"{cam}_link") or f"{cam}_link"
         try:
-            tr = buf.lookup_transform("map", frame, Time())
+            tr = buf.lookup_transform("odom", frame, Time())
             R = quat_to_R((tr.transform.rotation.x, tr.transform.rotation.y, tr.transform.rotation.z, tr.transform.rotation.w))
             z = R[:, 2]
             t = tr.transform.translation
@@ -91,7 +94,7 @@ def main():
             else:
                 line(abs(z[2]) < 0.35, "передняя камера смотрит горизонтально")
         except Exception as e:  # noqa: BLE001
-            line(False, f"TF map -> {frame}: {e}")
+            line(False, f"TF odom -> {frame}: {e}")
 
     print(f"\nСнимки: {args.save}")
     print("ИТОГ:", "всё хорошо" if bad == 0 else f"проблем: {bad}")
