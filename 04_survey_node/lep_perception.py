@@ -317,8 +317,8 @@ def find_plate(bgr: np.ndarray, cam: CameraView, centre_xy: Tuple[float, float],
     scale = cam.fx / depth
     exp_w = TS.PLATE_SIZE * scale
     expected = exp_w * exp_w
-    # окно поиска: +/-0.30 м вокруг ожидаемого центра
-    x0, y0, x1, y1 = _roi(cam, u, v, 0.30 * scale + exp_w / 2, 0.30 * scale + exp_w / 2)
+    # окно поиска: +/-1.0 м вокруг ожидаемого центра (кандидат от таблички может быть неточным)
+    x0, y0, x1, y1 = _roi(cam, u, v, 1.0 * scale + exp_w / 2, 1.0 * scale + exp_w / 2)
     if x1 - x0 < 4 or y1 - y0 < 4:
         return PlateResult(False, expected_px=expected)
     sub = masks["blue"][y0:y1, x0:x1]

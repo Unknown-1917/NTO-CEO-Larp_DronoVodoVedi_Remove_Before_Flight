@@ -703,7 +703,7 @@ class SurveyNode:
 
         # центр: усредняем оценку сверху и по табличке
         pc = np.mean(np.array(plate_centres), axis=0)
-        if math.hypot(pc[0] - centre[0], pc[1] - centre[1]) < 0.45:
+        if math.hypot(pc[0] - centre[0], pc[1] - centre[1]) < 1.2:
             centre = [0.5 * centre[0] + 0.5 * float(pc[0]), 0.5 * centre[1] + 0.5 * float(pc[1])]
         face = (face_side * normal[0], face_side * normal[1])
 
