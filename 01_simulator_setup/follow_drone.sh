@@ -20,5 +20,5 @@ for i in $(seq 1 60); do
   fi
   sleep 2
 done
-echo "[follow_drone] не удалось включить слежение (GUI не запущен?). Выберите дрон в GUI: правый клик → Follow."
+echo "[follow_drone] не удалось включить слежение (GUI не запущен?). Выберите дрон в GUI: правый клик -> Follow."
 exit 0

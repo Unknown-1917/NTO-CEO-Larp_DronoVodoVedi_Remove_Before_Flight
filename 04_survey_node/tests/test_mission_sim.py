@@ -1,13 +1,5 @@
 #!/usr/bin/env python3
-"""Сквозная проверка логики миссии БЕЗ ROS и Gazebo.
-
-ROS-модули подменяются заглушками, дрон «телепортируется» в целевые точки (с шумом позиции),
-а кадры камер рисуются синтетически по эталону мира (тесты видят эталон, сама нода — нет).
-Проверяется: обзор сверху → кандидаты → осмотр с двух сторон → таблички → нумерация/цвета →
-возврат. Сравнение результата с эталоном. Запуск:
-
-    python3 04_survey_node/tests/test_mission_sim.py [--seeds 5]
-"""
+"""Проверка логики миссии без ROS и Gazebo."""
 
 from __future__ import annotations
 
@@ -28,7 +20,7 @@ sys.path.insert(0, str(ROOT / "03_world_generation"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 
-# ------------------------------- заглушки ROS -------------------------------- #
+# заглушки ROS
 def _mod(name, **attrs):
     m = types.ModuleType(name)
     m.__dict__.update(attrs)
@@ -83,7 +75,7 @@ from lep_common import tower_spec as TS  # noqa: E402
 from lep_common.config import load_arena  # noqa: E402
 
 
-# ------------------------------- фейковый дрон -------------------------------- #
+# фейковый дрон
 class FakeLog:
     def __init__(self, verbose):
         self.verbose = verbose
@@ -197,7 +189,7 @@ def run(seed, verbose=False):
     node.a.spacing = 2.6
     node._mission_body()
 
-    # --- сравнение с эталоном
+    # сравнение с эталоном
     errs = []
     recs = [r for r in node.records if r.face_confirmed]
     if len(recs) != 3:

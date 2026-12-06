@@ -1,29 +1,5 @@
 #!/usr/bin/env python3
-"""Случайная генерация мира Gazebo с макетом ЛЭП (задача 4).
-
-Что делает скрипт
------------------
-* Размещает 3 опоры на одной линии: направление линии, положения второй опоры и
-  ориентация лицевых сторон выбираются случайно.
-* Расстояние от первой до последней опоры — 5…10 м; между соседними — не менее
-  `--min-gap` м (по умолчанию 2.0 > требуемого минимума 1 м: дрон должен безопасно
-  подлететь к лицевой стороне, оставаясь между опорами).
-* Все опоры, изоляторы и провода находятся в пределах карты ArUco-маркеров; точки
-  подвеса верхних изоляторов не лежат на самих маркерах (чтобы не перекрывать их).
-* На каждой опоре 4 изолятора (позиции 1–4 из модели), между соседними опорами —
-  по одному проводу для каждой позиции: итого 12 изоляторов и 2 пролёта × 4 провода = 8.
-* Цвет каждого изолятора выбирается случайно из чёрного/коричневого/красного;
-  в каждом мире присутствуют изоляторы всех трёх цветов.
-* Сохраняет эталонное описание мира (generated/world_description.json):
-  идентификаторы опор, координаты центров оснований и направления лицевых сторон
-  в системе aruco_map (= `map`), номера изоляторов, их цвета и состояния.
-  ROS-нода обследования эти данные НЕ использует (их читает только веб-интерфейс —
-  для схемы проводов — и проверяющий).
-
-Запуск
-------
-    python3 03_world_generation/generate_world.py [--seed 42] [--out generated]
-"""
+"""Генерация случайного расположения опор и файлов мира."""
 
 from __future__ import annotations
 
@@ -42,14 +18,12 @@ from lep_common import ARENA_CONFIG, GENERATED_DIR, sdf  # noqa: E402
 from lep_common import tower_spec as TS  # noqa: E402
 from lep_common.config import load_arena  # noqa: E402
 
-LINE_LENGTH_RANGE = (5.0, 10.0)      # первая–последняя опора, м (по условию)
+LINE_LENGTH_RANGE = (5.0, 10.0)      # первая-последняя опора, м (по условию)
 MIN_ADJACENT_SPEC = 1.0              # требование условия, м
 START_CLEARANCE = 2.5                # минимальное расстояние от точки взлёта до опоры, м
 
 
-# --------------------------------------------------------------------------- #
 # Размещение
-# --------------------------------------------------------------------------- #
 def footprint_points(cx, cy, yaw):
     """Характерные точки габарита опоры (мировые XY): основание + концы траверс."""
     local = [(0.35, 0.35), (0.35, -0.35), (-0.35, 0.35), (-0.35, -0.35),
@@ -75,7 +49,7 @@ def try_layout(rng, arena, min_gap, face_mode, marker_clearance, start_clearance
     if not all(zone.contains(x, y) for x, y in centers):
         return None
 
-    # порядок: опора №1 — ближайшая к точке взлёта
+    # порядок: опора №1 - ближайшая к точке взлёта
     sx, sy = arena.start
     if math.hypot(centers[-1][0] - sx, centers[-1][1] - sy) < math.hypot(centers[0][0] - sx, centers[0][1] - sy):
         centers.reverse()
@@ -83,7 +57,7 @@ def try_layout(rng, arena, min_gap, face_mode, marker_clearance, start_clearance
     if any(math.hypot(x - sx, y - sy) < start_clearance for x, y in centers):
         return None
 
-    # лицевые стороны: нормаль ±u (траверсы поперёк линии, провода вдоль неё)
+    # лицевые стороны: нормаль +/-u (траверсы поперёк линии, провода вдоль неё)
     if face_mode == "aligned":
         s = rng.choice((-1, 1))
         signs = [s, s, s]
@@ -115,9 +89,7 @@ def assign_colors(rng):
     return colors
 
 
-# --------------------------------------------------------------------------- #
 # Сборка описания и SDF
-# --------------------------------------------------------------------------- #
 def build_description(layout, colors, arena, seed):
     towers = []
     for k, ((cx, cy), yaw, sign) in enumerate(zip(layout["centers"], layout["yaws"], layout["signs"]), start=1):
@@ -191,7 +163,7 @@ def build_world_sdf(desc, markers_part: str) -> str:
     for t in desc["towers"]:
         body.append(sdf.include_xml("model://lep_tower", f"tower_{t['id']}",
                                     sdf.pose_str(t["x"], t["y"], 0.0, 0, 0, t["face_yaw"])))
-    body.append("    <!-- ===== Изоляторы: tower_<id> / номер 1–4, цвет = состояние ===== -->")
+    body.append("    <!-- ===== Изоляторы: tower_<id> / номер 1-4, цвет = состояние ===== -->")
     for t in desc["towers"]:
         for ins in t["insulators"]:
             x, y, z = ins["top"]
@@ -203,15 +175,13 @@ def build_world_sdf(desc, markers_part: str) -> str:
         wires = {w["number"]: (tuple(w["start"]), tuple(w["end"])) for w in sp["wires"]}
         body.append(sdf.span_model_xml(f"span_{sp['from']}_{sp['to']}", wires, as_sdf=False))
     comment = (
-        f"seed={desc['seed']}  line_dir={desc['line']['direction_deg']} deg  "
+        f"seed={desc['seed']}  line_dir={desc['line']['direction_deg']}°  "
         f"first-last={desc['line']['length_first_last']} m"
     )
     return sdf.world_xml("\n".join(body), comment=comment)
 
 
-# --------------------------------------------------------------------------- #
-# Самопроверка требований генерации (п. 4.1–4.3)
-# --------------------------------------------------------------------------- #
+# Проверка требований к генерации
 def validate(desc, arena, min_gap) -> list:
     errs = []
     t = desc["towers"]
@@ -219,7 +189,7 @@ def validate(desc, arena, min_gap) -> list:
         errs.append("должно быть 3 опоры")
     d13 = math.dist((t[0]["x"], t[0]["y"]), (t[2]["x"], t[2]["y"]))
     if not (LINE_LENGTH_RANGE[0] - 1e-6 <= d13 <= LINE_LENGTH_RANGE[1] + 1e-6):
-        errs.append(f"расстояние первая–последняя {d13:.2f} вне [5,10]")
+        errs.append(f"расстояние первая-последняя {d13:.2f} вне [5,10]")
     for a, b in zip(t[:-1], t[1:]):
         d = math.dist((a["x"], a["y"]), (b["x"], b["y"]))
         if d < max(MIN_ADJACENT_SPEC, min_gap) - 1e-6:
@@ -253,7 +223,7 @@ def main() -> int:
     ap.add_argument("--face-mode", choices=("random", "aligned"), default="random",
                     help="random: у каждой опоры случайная сторона; aligned: все лицевые стороны в одну сторону")
     ap.add_argument("--marker-clearance", type=float, default=0.08,
-                    help="зазор от чёрной части маркера до точек подвеса верхних изоляторов, м (0 — не учитывать)")
+                    help="зазор от чёрной части маркера до точек подвеса верхних изоляторов, м (0 - не учитывать)")
     ap.add_argument("--max-tries", type=int, default=500000)
     args = ap.parse_args()
 
@@ -280,14 +250,14 @@ def main() -> int:
     desc = build_description(layout, colors, arena, seed)
     errors = validate(desc, arena, args.min_gap)
     if errors:
-        print("ОШИБКИ валидации:", *errors, sep="\n  - ", file=sys.stderr)
+        print("ОШИБКИ валидации:", *errors, sep="\n - ", file=sys.stderr)
         return 3
 
-    # маркеры: если ещё не сгенерированы — генерируем здесь же
+    # маркеры: если ещё не сгенерированы - генерируем здесь же
     part = out / "aruco_markers.sdf.part"
     map_file = out / "aruco_map.yaml"
     if not part.exists() or not map_file.exists():
-        print("[world] маркеры/карта не найдены — генерирую (01_simulator_setup/generate_aruco_map.py)")
+        print("[world] маркеры/карта не найдены - генерирую (01_simulator_setup/generate_aruco_map.py)")
         sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "01_simulator_setup"))
         import generate_aruco_map  # noqa: E402
 
@@ -300,7 +270,7 @@ def main() -> int:
     print(f"[world] seed = {seed}   (повторить мир: --seed {seed})")
     print(f"[world] попыток размещения: {attempt}")
     ln = desc["line"]
-    print(f"[world] направление линии {ln['direction_deg']}°, длина первая–последняя {ln['length_first_last']} м, "
+    print(f"[world] направление линии {ln['direction_deg']}°, длина первая-последняя {ln['length_first_last']} м, "
           f"пролёты {ln['gaps']}")
     for tw in desc["towers"]:
         row = " ".join(f"{i['number']}:{i['color']}" for i in tw["insulators"])

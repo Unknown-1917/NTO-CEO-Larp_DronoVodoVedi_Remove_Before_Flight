@@ -1,25 +1,5 @@
 #!/usr/bin/env python3
-"""ROS 2 нода автономного обследования ЛЭП (Clover2 + Gazebo).
-
-Запуск (после `source env.sh`, когда уже запущен симулятор):
-
-    python3 04_survey_node/survey_node.py              # ждёт команду «Старт» (веб-интерфейс или сервис)
-    python3 04_survey_node/survey_node.py --autostart  # стартует сразу
-
-Что делает миссия
------------------
-1. Взлёт (один раз), подъём на высоту обзора.
-2. Обзор сверху НИЖНЕЙ камерой по «змейке» над картой ArUco: верхние изоляторы видны как
-   цветные/чёрные «кружки» Ø0.10 м. Две точки на расстоянии 1.2 м = верхние изоляторы одной
-   опоры -> центр опоры и направление траверсы. Эталон мира (`world_description.json`) НЕ читается.
-3. Для каждой найденной опоры — подлёт к точке обзора ПЕРЕДНЕЙ камеры (по оси линии, ~1.2 м от
-   опоры, на высоте ≈1 м между проводами): синяя табличка определяет лицевую сторону, по ней
-   нумеруются изоляторы 1–4; цвет каждого определяется по пикселям -> состояние.
-4. Возврат в точку старта и посадка (одна).
-
-Управление: сервисы `/lep/start`, `/lep/stop`, `/lep/kill` (std_srvs/Trigger), статус — `/lep/status`
-(std_msgs/String, JSON). Результат — `/insulators` (lep_msgs/InsulatorArray).
-"""
+"""Нода облёта ЛЭП. Запуск: python3 survey_node.py [--autostart]."""
 
 from __future__ import annotations
 
@@ -78,9 +58,7 @@ class MissionAbort(Exception):
         self.reason = reason
 
 
-# --------------------------------------------------------------------------- #
 # Вспомогательное
-# --------------------------------------------------------------------------- #
 def quat_to_matrix(q) -> np.ndarray:
     x, y, z, w = q
     n = x * x + y * y + z * z + w * w
@@ -135,9 +113,7 @@ class Grabber:
         return bgr, msg.header, self.info
 
 
-# --------------------------------------------------------------------------- #
 # Нода
-# --------------------------------------------------------------------------- #
 class SurveyNode:
     def __init__(self, args):
         self.a = args
@@ -182,7 +158,6 @@ class SurveyNode:
         threading.Thread(target=self._supervisor, daemon=True).start()
         self.log.info("lep_survey готова. Старт: веб-интерфейс или `ros2 service call /lep/start std_srvs/srv/Trigger`")
 
-    # ------------------------------------------------------------------ #
     def _reset_mission_data(self):
         with self._lock:
             self.dotmap = LG.DotMap()
@@ -198,9 +173,7 @@ class SurveyNode:
     def running(self) -> bool:
         return self._mission is not None and self._mission.is_alive()
 
-    # ------------------------------------------------------------------ #
     # Управление: сервисы -> очередь -> supervisor
-    # ------------------------------------------------------------------ #
     def _svc(self, cmd: str, rs):
         if cmd == "start" and self.running:
             rs.success, rs.message = False, "миссия уже выполняется"
@@ -212,7 +185,7 @@ class SurveyNode:
         return rs
 
     def _supervisor(self):
-        """Отдельный поток: тут можно блокироваться на сервисах (в потоке spin — нельзя)."""
+        """Отдельный поток: тут можно блокироваться на сервисах (в потоке spin - нельзя)."""
         while True:
             cmd = self._cmds.get()
             try:
@@ -274,9 +247,7 @@ class SurveyNode:
             except Exception:  # noqa: BLE001
                 pass
 
-    # ------------------------------------------------------------------ #
     # Публикация
-    # ------------------------------------------------------------------ #
     def _rows(self):
         with self._lock:
             return LG.records_to_rows(self.records)
@@ -326,9 +297,7 @@ class SurveyNode:
         self.state, self.message = state, message
         self.log.info(f"[{state}] {message}")
 
-    # ------------------------------------------------------------------ #
     # Низкоуровневые операции миссии
-    # ------------------------------------------------------------------ #
     def _check(self):
         if self._abort.is_set():
             raise MissionAbort(self._abort_reason)
@@ -387,9 +356,7 @@ class SurveyNode:
                 time.sleep(0.3)
         raise MissionAbort("error", "нет позиции дрона в TF (map->base_link): проверьте карту маркеров/локализацию")
 
-    # ------------------------------------------------------------------ #
     # Камеры и позы
-    # ------------------------------------------------------------------ #
     def _camera_view(self, grabber: Grabber, kind: str):
         bgr, header, info = grabber.grab()
         # кадр из заголовка, затем канонический оптический кадр Clover2
@@ -397,7 +364,7 @@ class SurveyNode:
         frames = [f for f in (header.frame_id, canonical) if f]
         T = None
         frame = canonical
-        # поза в момент съёмки кадра; если TF ещё не догнал — несколько коротких повторов, затем последняя
+        # поза в момент съёмки кадра; если TF ещё не догнал - несколько коротких повторов, затем последняя
         for attempt in range(8):
             for frame in frames:
                 try:
@@ -437,9 +404,7 @@ class SurveyNode:
         self.frame_counter += 1
         cv2.imwrite(str(d / f"{self.frame_counter:04d}_{name}.png"), img)
 
-    # ------------------------------------------------------------------ #
     # Миссия
-    # ------------------------------------------------------------------ #
     def _run_mission(self):
         self._reset_mission_data()
         self.started_at = time.monotonic()
@@ -512,7 +477,7 @@ class SurveyNode:
             if len(confirmed) >= expected or self.pass_idx >= len(self._passes()):
                 break
 
-        # ---- возврат и посадка
+        # возврат и посадка
         self._set("return", "Возврат в точку старта")
         self._climb_here(a.z_transit)
         self._nav(self.start_xy[0], self.start_xy[1], a.z_transit, yaw=0.0, speed=0.9)
@@ -520,7 +485,7 @@ class SurveyNode:
         self._set("landing", "Посадка")
         self._safe_land()
 
-    # ---------------- обзор сверху ---------------- #
+    # обзор сверху
     def _passes(self):
         a = self.a
         return [(a.z_scan, a.spacing, False), (a.z_scan - 1.0, a.spacing * 0.8, True)]
@@ -541,7 +506,7 @@ class SurveyNode:
             self.message = (f"Обзор сверху, проход {self.pass_idx + 1}: точка {i + 1}/{len(wps)}, "
                             f"найдено опор: {len(self._current_hyps())}")
             if self._enough():
-                self.log.info("найдено достаточно опор — завершаю обзор сверху")
+                self.log.info("найдено достаточно опор - завершаю обзор сверху")
                 break
         self.pass_idx += 1
 
@@ -586,7 +551,7 @@ class SurveyNode:
             self.pending = hyps
         self.log.info("кандидаты опор: " + ", ".join(f"({h.x:.2f},{h.y:.2f}) score={h.score}" for h in hyps))
 
-    # ---------------- осмотр опор ---------------- #
+    # осмотр опор
     def _inspect_pending(self):
         todo = list(self.pending)
         for h in todo:
@@ -661,11 +626,11 @@ class SurveyNode:
                 break
 
         if face_side is None:
-            self.log.warn(f"опора ({h.x:.2f},{h.y:.2f}): табличка не найдена ни с одной стороны — отбрасываю кандидата")
+            self.log.warn(f"опора ({h.x:.2f},{h.y:.2f}): табличка не найдена ни с одной стороны - отбрасываю кандидата")
             self.rejected.append((h.x, h.y))
             return
 
-        # --- центр: усредняем оценку сверху и по табличке
+        # центр: усредняем оценку сверху и по табличке
         pc = np.mean(np.array(plate_centres), axis=0)
         if math.hypot(pc[0] - centre[0], pc[1] - centre[1]) < 0.45:
             centre = [0.5 * centre[0] + 0.5 * float(pc[0]), 0.5 * centre[1] + 0.5 * float(pc[1])]
@@ -677,12 +642,12 @@ class SurveyNode:
             self.records.append(rec)
         self.log.info(f"опора #{rec.tower_id}: центр ({rec.x:.2f}, {rec.y:.2f}), лицо {math.degrees(math.atan2(face[1], face[0])):.0f}°")
 
-        # --- цвета по всем сохранённым кадрам (с обеих сторон, если были)
+        # цвета по всем сохранённым кадрам (с обеих сторон, если были)
         for bgr, cam, _side in stored:
             self._vote(rec, bgr, cam)
         self._publish_insulators()
 
-        # --- дополнительные кадры с лицевой стороны для надёжности
+        # дополнительные кадры с лицевой стороны для надёжности
         for _ in range(2):
             self._check()
             try:
@@ -703,12 +668,11 @@ class SurveyNode:
                     rec.add_vote(n, o.color, o.confidence)
 
 
-# --------------------------------------------------------------------------- #
 def parse_args():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--map", default=str(GENERATED_DIR / "aruco_map.yaml"), help="карта ArUco (та же, что у симулятора)")
     ap.add_argument("--autostart", action="store_true", help="начать миссию сразу после запуска ноды")
-    ap.add_argument("--towers", type=int, default=3, help="сколько опор ожидается (по условию — 3)")
+    ap.add_argument("--towers", type=int, default=3, help="сколько опор ожидается (по условию - 3)")
     ap.add_argument("--z-scan", type=float, default=3.4, help="высота обзора сверху, м")
     ap.add_argument("--z-transit", type=float, default=2.6, help="высота перелётов между опорами, м")
     ap.add_argument("--z-view", type=float, default=1.0, help="высота съёмки передней камерой, м")

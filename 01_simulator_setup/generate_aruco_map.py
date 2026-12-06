@@ -1,20 +1,5 @@
 #!/usr/bin/env python3
-"""Расширение карты ArUco-маркеров (задача 2, пункт «Расширить карту»).
-
-Из config/arena.yaml строит ОДНИМ проходом и с одним и тем же списком маркеров:
-
-  1. generated/aruco_map.yaml                       — описание карты для навигации clover2
-                                                      (clover2_map / aruco_tracker);
-  2. generated/models/aruco_markers/m_<id>.png      — текстуры маркеров для Gazebo;
-  3. generated/aruco_markers.sdf.part               — модели маркеров для мира Gazebo
-                                                      (имя aruco_<id>, поза = координаты из карты).
-
-Идентификаторы, размеры и координаты маркеров в карте и в мире совпадают по построению;
-после генерации выполняется самопроверка (распознавание маркеров по сохранённым PNG и
-сверка карты с моделями мира).
-
-    python3 01_simulator_setup/generate_aruco_map.py [--arena config/arena.yaml] [--no-verify]
-"""
+"""Генерация карты ArUco и текстур маркеров из config/arena.yaml."""
 
 from __future__ import annotations
 

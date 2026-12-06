@@ -1,8 +1,5 @@
 #!/usr/bin/env python3
-"""Быстрый проволочный предпросмотр опоры (без Gazebo): PNG с видом спереди и сбоку.
-
-    python3 02_lep_models/preview_model.py [out.png]
-"""
+"""Рендер модели опоры в PNG для быстрой проверки."""
 
 import re
 import sys

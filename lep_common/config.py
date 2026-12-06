@@ -43,7 +43,7 @@ class Arena:
     start: tuple = (0.0, 0.0)
     lep_zone: Zone = field(default_factory=lambda: Zone(1.5, 11.5, -4.0, 4.0))
 
-    # ---- сетка маркеров -------------------------------------------------- #
+    # сетка маркеров
     @property
     def nx(self) -> int:
         return int(round((self.x_max - self.x_min) / self.marker_spacing)) + 1
@@ -53,7 +53,7 @@ class Arena:
         return int(round((self.y_max - self.y_min) / self.marker_spacing)) + 1
 
     def markers(self):
-        """Список маркеров [{'id','x','y'}] — порядок: по строкам (Y), затем по X."""
+        """Список маркеров [{'id','x','y'}] - порядок: по строкам (Y), затем по X."""
         out = []
         mid = self.first_marker_id
         for iy in range(self.ny):

@@ -1,13 +1,5 @@
 #!/usr/bin/env python3
-"""Офлайн-проверка зрения/геометрии на синтетических изображениях (без ROS и Gazebo).
-
-Рисуем упрощённые виды сверху и спереди по тем же размерам, что и в SDF-моделях, и проверяем:
-  * верхние изоляторы → пары → центры опор (ошибка << 0.2 м);
-  * синяя табличка определяет лицевую сторону;
-  * цвета и номера изоляторов считываются верно (в том числе с «мешающими» чёрными клетками маркеров).
-
-Запуск:  python3 04_survey_node/tests/test_perception.py [--seeds 30] [--save out_dir]
-"""
+"""Проверка зрения на синтетических кадрах."""
 
 from __future__ import annotations
 
@@ -110,7 +102,7 @@ def draw_world(img, cam, desc, arena, top=False):
     for t in desc["towers"]:
         yaw = t["face_yaw"]
         cx, cy = t["x"], t["y"]
-        # корпус (серый квадрат основания) — для вида сверху
+        # корпус (серый квадрат основания) - для вида сверху
         hw = 0.3
         for (a1, b1), (a2, b2) in zip(((hw, hw), (-hw, hw), (-hw, -hw), (hw, -hw)), ((-hw, hw), (-hw, -hw), (hw, -hw), (hw, hw))):
             p1 = cam.project(TS.tower_to_world(cx, cy, yaw, (a1, b1, 0.03)))
@@ -169,7 +161,7 @@ def run_seed(seed, arena, save=None, verbose=False):
     desc = gw.build_description(layout, colors, arena, seed)
     errs = []
 
-    # ---- вид сверху: те же проходы, что и в миссии (основной + повторный сдвинутый)
+    # вид сверху: те же проходы, что и в миссии (основной + повторный сдвинутый)
     img = np.zeros((H, W, 3), np.uint8)
     dm = LG.DotMap()
     mxy = [(m['x'], m['y']) for m in arena.markers()]
@@ -198,7 +190,7 @@ def run_seed(seed, arena, save=None, verbose=False):
         if d > 0.08:
             errs.append(f"центр опоры ошибся на {d:.3f} м")
 
-    # ---- вид спереди
+    # вид спереди
     for t in desc["towers"]:
         f_true = np.array(t["face_direction"])
         for side in (+1, -1):

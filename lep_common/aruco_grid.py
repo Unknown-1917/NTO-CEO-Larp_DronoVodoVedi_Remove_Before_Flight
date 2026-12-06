@@ -91,7 +91,7 @@ def map_yaml_text(arena: Arena, name: str = "lep_arena") -> str:
 def verify_textures(arena: Arena, tex_dir: Path) -> list:
     """Распознаёт маркеры в сохранённых PNG и сравнивает id и ориентацию.
 
-    Возвращает список ошибок (пустой — всё согласовано).
+    Возвращает список ошибок (пустой - всё согласовано).
     """
     _require_aruco()
     dictionary = get_dictionary(arena.dictionary)

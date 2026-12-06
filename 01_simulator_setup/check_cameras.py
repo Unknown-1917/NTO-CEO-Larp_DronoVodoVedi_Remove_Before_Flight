@@ -1,16 +1,5 @@
 #!/usr/bin/env python3
-"""Проверка симулятора: обе камеры работают одновременно, топики и TF на месте.
-
-    python3 01_simulator_setup/check_cameras.py [--save DIR]
-
-Проверяет:
-  * /main_camera/camera/{image_raw,camera_info}   — нижняя камера;
-  * /front_camera/camera/{image_raw,camera_info}  — передняя камера;
-  * TF map -> main_camera_link и map -> front_camera_link (оптические кадры: z вперёд);
-  * направление взгляда: нижняя — вниз, передняя — по курсу дрона;
-  * сколько ArUco-маркеров видит нижняя камера (локализация работает).
-Сохраняет по кадру с каждой камеры в generated/camera_check/ (для глаз).
-"""
+"""Проверка камер и TF. Запускать после старта симулятора."""
 
 import argparse
 import sys
@@ -71,14 +60,14 @@ def main():
 
     def line(ok, text):
         nonlocal bad
-        print(("  \033[32m✔\033[0m " if ok else "  \033[31m✘\033[0m ") + text)
+        print(("  \033[32m[OK]\033[0m " if ok else "  \033[31m[FAIL]\033[0m ") + text)
         bad += 0 if ok else 1
 
     for cam in ("main_camera", "front_camera"):
         print(f"\n[{cam}]")
         img, info = data.get((cam, "img")), data.get((cam, "info"))
-        line(img is not None, f"/{cam}/camera/image_raw" + (f"  {img.width}x{img.height} {img.encoding}, frame_id={img.header.frame_id}" if img else " — НЕТ КАДРОВ"))
-        line(info is not None, f"/{cam}/camera/camera_info" + (f"  fx={info.k[0]:.1f}, fy={info.k[4]:.1f}" if info else " — НЕТ"))
+        line(img is not None, f"/{cam}/camera/image_raw" + (f"  {img.width}x{img.height} {img.encoding}, frame_id={img.header.frame_id}" if img else " - НЕТ КАДРОВ"))
+        line(info is not None, f"/{cam}/camera/camera_info" + (f"  fx={info.k[0]:.1f}, fy={info.k[4]:.1f}" if info else " - НЕТ"))
         if img is not None:
             bgr = br.imgmsg_to_cv2(img, "bgr8")
             cv2.imwrite(str(Path(args.save) / f"{cam}.png"), bgr)

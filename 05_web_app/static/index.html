@@ -3,21 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Обследование ЛЭП — Clover2</title>
+  <title>Обследование ЛЭП - Clover2</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header>
     <h1>Обследование ЛЭП</h1>
     <div id="statusBox">
-      <span id="stateBadge" class="badge">—</span>
+      <span id="stateBadge" class="badge">-</span>
       <span id="stateMsg">нет данных</span>
       <span id="elapsed"></span>
     </div>
     <div id="buttons">
-      <button id="btnStart" class="btn start" disabled>▶ Старт</button>
-      <button id="btnStop" class="btn stop" disabled>■ Стоп (посадка)</button>
-      <button id="btnKill" class="btn kill" disabled>☠ Kill switch</button>
+      <button id="btnStart" class="btn start" disabled>Старт</button>
+      <button id="btnStop" class="btn stop" disabled>Стоп (посадка)</button>
+      <button id="btnKill" class="btn kill" disabled>Kill switch</button>
     </div>
   </header>
 
@@ -28,9 +28,9 @@
       <h2>Карта (система aruco_map, м)</h2>
       <canvas id="map" width="900" height="760"></canvas>
       <div id="legend">
-        <span><i class="sw" style="background:#111"></i>чёрный — Исправен</span>
-        <span><i class="sw" style="background:#8b4513"></i>коричневый — Износ</span>
-        <span><i class="sw" style="background:#e02020"></i>красный — Дефект</span>
+        <span><i class="sw" style="background:#111"></i>чёрный - Исправен</span>
+        <span><i class="sw" style="background:#8b4513"></i>коричневый - Износ</span>
+        <span><i class="sw" style="background:#e02020"></i>красный - Дефект</span>
         <span><i class="line wire"></i>провода (схема из описания мира)</span>
         <span><i class="line blue"></i>лицевая сторона (табличка)</span>
         <span><i class="line trail"></i>траектория дрона</span>

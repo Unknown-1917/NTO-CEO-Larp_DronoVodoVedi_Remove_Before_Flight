@@ -1,17 +1,5 @@
 #!/usr/bin/env python3
-"""Генерация библиотеки Gazebo-моделей макета ЛЭП.
-
-Создаёт в 02_lep_models/models/:
-    lep_tower/               — решётчатая опора 1.5 м (+ синяя табличка на лицевой стороне +X)
-    lep_insulator_black/     — изолятор «исправен»
-    lep_insulator_brown/     — изолятор «износ»
-    lep_insulator_red/       — изолятор «дефект»
-    lep_span/                — образец пролёта (4 провода, 3 м). Для реальных пролётов
-                               генератор мира строит провода сам по положению опор
-                               (см. lep_common.sdf.span_model_xml).
-
-Запуск:  python3 02_lep_models/make_models.py
-"""
+"""Сборка SDF-моделей опоры, изоляторов и провода."""
 
 import sys
 from pathlib import Path

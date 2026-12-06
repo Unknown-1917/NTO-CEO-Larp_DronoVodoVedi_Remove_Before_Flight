@@ -1,16 +1,4 @@
-"""Зрение и геометрия для обследования ЛЭП (без зависимости от ROS).
-
-Модуль ничего не знает о конкретном мире: он использует только то, что известно из
-условия задачи — размеры макета опоры (lep_common.tower_spec), цвета изоляторов,
-синюю табличку и модель камеры (K + поза из TF).
-
-Состав:
-  * CameraView           — модель камеры, проекция/обратная проекция.
-  * detect_markers       — поиск ArUco (чтобы исключить чёрные клетки маркеров из поиска «чёрных» изоляторов).
-  * detect_top_dots      — поиск верхних изоляторов камерой, смотрящей вниз (пары точек → опоры).
-  * find_plate           — поиск синей таблички передней камерой (определение лицевой стороны).
-  * classify_slots       — цвета четырёх изоляторов при известных центре и лицевой стороне.
-"""
+"""Зрение и геометрия: камера, ArUco, изоляторы, табличка."""
 
 from __future__ import annotations
 
@@ -26,9 +14,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from lep_common import tower_spec as TS  # noqa: E402
 
-# --------------------------------------------------------------------------- #
 # Цветовые пороги (HSV OpenCV: H 0..179, S/V 0..255)
-# --------------------------------------------------------------------------- #
 BLUE_H = (100, 130)
 BLUE_S_MIN = 120
 BLUE_V_MIN = 50
@@ -62,12 +48,10 @@ def color_masks(bgr: np.ndarray) -> Dict[str, np.ndarray]:
     }
 
 
-# --------------------------------------------------------------------------- #
 # Камера
-# --------------------------------------------------------------------------- #
 @dataclass
 class CameraView:
-    """Камера с известной позой. T_map_cam — оптическая СК камеры (z вперёд, x вправо, y вниз) в map."""
+    """Камера с известной позой. T_map_cam - оптическая СК камеры (z вперёд, x вправо, y вниз) в map."""
 
     K: np.ndarray
     T_map_cam: np.ndarray
@@ -126,9 +110,9 @@ _BODY_TO_OPTICAL = np.array([[0.0, 0.0, 1.0],
 def ensure_optical(T: np.ndarray, expected_forward: np.ndarray) -> Tuple[np.ndarray, str]:
     """Проверка соглашения осей кадра камеры.
 
-    По стеку Clover2 кадр *_camera_link — оптический (z вперёд). На случай иной
+    По стеку Clover2 кадр *_camera_link - оптический (z вперёд). На случай иной
     конфигурации сверяем направление взгляда с ожидаемым (вниз для нижней камеры,
-    по курсу дрона — для передней) и при необходимости пересчитываем из корпусной СК.
+    по курсу дрона - для передней) и при необходимости пересчитываем из корпусной СК.
     """
     ef = np.asarray(expected_forward, dtype=float)
     ef = ef / np.linalg.norm(ef)
@@ -143,14 +127,12 @@ def ensure_optical(T: np.ndarray, expected_forward: np.ndarray) -> Tuple[np.ndar
     return T, "unverified"
 
 
-# --------------------------------------------------------------------------- #
 # ArUco
-# --------------------------------------------------------------------------- #
 _ARUCO_DETECTOR = None
 
 
 def detect_marker_quads(bgr: np.ndarray, dictionary: str = "DICT_4X4_1000") -> List[np.ndarray]:
-    """Углы найденных ArUco-маркеров (список массивов 4x2) — для маскирования."""
+    """Углы найденных ArUco-маркеров (список массивов 4x2) - для маскирования."""
     global _ARUCO_DETECTOR
     aruco = cv2.aruco
     gray = cv2.cvtColor(bgr, cv2.COLOR_BGR2GRAY)
@@ -178,9 +160,7 @@ def marker_mask(shape, quads: Sequence[np.ndarray], scale: float = 1.45) -> np.n
     return m
 
 
-# --------------------------------------------------------------------------- #
 # Вспомогательное: связные компоненты нужного размера
-# --------------------------------------------------------------------------- #
 @dataclass
 class Blob:
     cx: float
@@ -209,9 +189,7 @@ def _blobs(mask: np.ndarray, open_k: int, min_area: float, max_area: float) -> L
     return out
 
 
-# --------------------------------------------------------------------------- #
 # Нижняя камера: верхние изоляторы -> «точки»
-# --------------------------------------------------------------------------- #
 @dataclass
 class Dot:
     x: float
@@ -254,7 +232,7 @@ def detect_top_dots(bgr: np.ndarray, cam: CameraView, quads: Optional[Sequence[n
     """Находит верхние изоляторы (чёрные/коричневые/красные «кружки» диаметром 0.10 м).
 
     Положение пересчитывается в плоскость z=plane_z (верхняя часть изолятора) по позе камеры.
-    markers_xy — координаты центров маркеров карты (для маскирования их чёрных клеток).
+    markers_xy - координаты центров маркеров карты (для маскирования их чёрных клеток).
     """
     masks = color_masks(bgr)
     H, W = bgr.shape[:2]
@@ -296,9 +274,7 @@ def detect_top_dots(bgr: np.ndarray, cam: CameraView, quads: Optional[Sequence[n
     return dots
 
 
-# --------------------------------------------------------------------------- #
 # Передняя камера: табличка и изоляторы
-# --------------------------------------------------------------------------- #
 @dataclass
 class PlateResult:
     visible: bool
@@ -336,7 +312,7 @@ def find_plate(bgr: np.ndarray, cam: CameraView, centre_xy: Tuple[float, float],
     scale = cam.fx / depth
     exp_w = TS.PLATE_SIZE * scale
     expected = exp_w * exp_w
-    # окно поиска: ±0.30 м вокруг ожидаемого центра
+    # окно поиска: +/-0.30 м вокруг ожидаемого центра
     x0, y0, x1, y1 = _roi(cam, u, v, 0.30 * scale + exp_w / 2, 0.30 * scale + exp_w / 2)
     if x1 - x0 < 4 or y1 - y0 < 4:
         return PlateResult(False, expected_px=expected)
@@ -370,7 +346,7 @@ class SlotObservation:
     uv: Optional[Tuple[float, float]] = None
 
 
-# Эффективная площадь силуэта изолятора ≈ 60% от 0.10×0.15 м
+# Эффективная площадь силуэта изолятора ~ 60% от 0.10x0.15 м
 _INS_SILHOUETTE = 0.60 * TS.INSULATOR_DIAMETER * TS.INSULATOR_LENGTH
 
 

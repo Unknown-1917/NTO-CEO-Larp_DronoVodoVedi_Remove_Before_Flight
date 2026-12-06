@@ -1,16 +1,5 @@
 #!/usr/bin/env python3
-"""Веб-интерфейс обследования ЛЭП.
-
-    python3 05_web_app/server.py            # http://localhost:8080
-    python3 05_web_app/server.py --port 8090
-    python3 05_web_app/server.py --demo     # без ROS: имитация миссии по world_description.json
-
-Кнопки «Старт / Стоп / Kill switch» вызывают сервисы ноды обследования
-(/lep/start, /lep/stop, /lep/kill). Карта и список автоматически обновляются:
-подписка на /insulators и /lep/status, обновление страницы — 2 раза в секунду.
-
-Только стандартная библиотека Python + rclpy (в режиме --demo ROS не нужен).
-"""
+"""Веб-панель миссии. Без ROS запускается с флагом --demo."""
 
 from __future__ import annotations
 
@@ -64,9 +53,7 @@ class Shared:
 SHARED = Shared()
 
 
-# --------------------------------------------------------------------------- #
 # ROS
-# --------------------------------------------------------------------------- #
 class RosBridge:
     def __init__(self):
         import rclpy
@@ -127,11 +114,9 @@ class RosBridge:
         return bool(r.success), r.message
 
 
-# --------------------------------------------------------------------------- #
 # Демо-режим (без ROS)
-# --------------------------------------------------------------------------- #
 class Demo:
-    """Имитация миссии по эталону мира — только для проверки интерфейса."""
+    """Имитация миссии по эталону мира - только для проверки интерфейса."""
 
     def __init__(self):
         self.t0 = None
@@ -236,9 +221,7 @@ class Demo:
             self.running = False
 
 
-# --------------------------------------------------------------------------- #
 # HTTP
-# --------------------------------------------------------------------------- #
 def load_world_payload():
     out = {"world": None, "markers": [], "arena": None, "world_mtime": 0}
     wd = GENERATED_DIR / "world_description.json"
@@ -286,7 +269,7 @@ class Handler(BaseHTTPRequestHandler):
         if path in ("/api/start", "/api/stop", "/api/kill"):
             name = path.rsplit("/", 1)[1]
             ok, msg = self.backend.call(name)
-            SHARED.last_cmd = f"{name}: {'OK' if ok else 'ошибка'} — {msg}"
+            SHARED.last_cmd = f"{name}: {'OK' if ok else 'ошибка'} - {msg}"
             return self._send(200, json.dumps({"ok": ok, "message": msg}, ensure_ascii=False).encode("utf-8"))
         self._send(404, b"{}")
 
@@ -306,7 +289,7 @@ def main():
         backend = RosBridge()
     Handler.backend = backend
     srv = ThreadingHTTPServer((args.host, args.port), Handler)
-    print(f"[web] http://localhost:{args.port}  (Ctrl+C — выход)")
+    print(f"[web] http://localhost:{args.port}  (Ctrl+C - выход)")
     try:
         srv.serve_forever()
     except KeyboardInterrupt:

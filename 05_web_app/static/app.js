@@ -16,7 +16,7 @@ let world = null;      // {world, markers, marker_size, world_mtime}
 let last = null;       // последний /api/state
 let view = null;       // преобразование мир -> экран
 
-// ---------------------------------------------------------------- сеть
+// сеть
 async function getJSON(url) {
   const r = await fetch(url, { cache: "no-store" });
   return r.json();
@@ -53,7 +53,7 @@ async function poll() {
   }
 }
 
-// ---------------------------------------------------------------- верхняя панель
+// верхняя панель
 function fmtTime(s) {
   s = Math.max(0, Math.round(s));
   return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
@@ -75,15 +75,15 @@ function renderHeader() {
   b.className = "badge " + state;
   $("stateMsg").textContent = connected ? (st.message || "") :
     "нода обследования (survey_node.py) не запущена или нет связи с ROS";
-  $("elapsed").textContent = connected && st.elapsed ? "⏱ " + fmtTime(st.elapsed) : "";
+  $("elapsed").textContent = connected && st.elapsed ? fmtTime(st.elapsed) : "";
   const running = !!st.running;
   $("btnStart").disabled = !connected || running;       // во время миссии «Старт» недоступен
   $("btnStop").disabled = !connected || !running;
   $("btnKill").disabled = !connected || !running;
-  $("lastCmd").textContent = last.last_cmd ? "Последняя команда — " + last.last_cmd : "";
+  $("lastCmd").textContent = last.last_cmd ? "Последняя команда - " + last.last_cmd : "";
 }
 
-// ---------------------------------------------------------------- таблица
+// таблица
 function towersFromRows(rows) {
   const by = {};
   for (const r of rows) {
@@ -120,7 +120,7 @@ function renderTable() {
 }
 function colorRu(c) { return { black: "чёрный", brown: "коричневый", red: "красный" }[c] || c; }
 
-// ---------------------------------------------------------------- карта
+// карта
 function computeView() {
   let x0 = -1, x1 = 13, y0 = -6, y1 = 6;
   if (world && world.markers && world.markers.length) {
@@ -145,7 +145,7 @@ function drawMap() {
   ctx.fillStyle = "#fbfcfd";
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-  // --- карта ArUco
+  // карта ArUco
   if (world && world.markers) {
     const half = (world.marker_size || 0.36) / 2;
     ctx.lineWidth = 1;
@@ -164,7 +164,7 @@ function drawMap() {
     }
   }
 
-  // --- схема проводов из описания мира
+  // схема проводов из описания мира
   if (world && world.world) {
     ctx.save();
     ctx.setLineDash([6, 4]);
@@ -181,22 +181,22 @@ function drawMap() {
     ctx.restore();
   }
 
-  // --- оси и начало координат
+  // оси и начало координат
   arrow(X(0), Y(0), X(1.2), Y(0), "#d32f2f", "X");
   arrow(X(0), Y(0), X(0), Y(1.2), "#2e7d32", "Y");
   ctx.fillStyle = "#222";
   ctx.beginPath(); ctx.arc(X(0), Y(0), 4, 0, 7); ctx.fill();
   ctx.font = "bold 12px sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "top";
-  ctx.fillText("O (0, 0) — старт", X(0) + 7, Y(0) + 5);
+  ctx.fillText("O (0, 0) - старт", X(0) + 7, Y(0) + 5);
 
   const st = last ? last.status || {} : {};
 
-  // --- кандидаты опор (найдены сверху, ещё не осмотрены)
+  // кандидаты опор (найдены сверху, ещё не осмотрены)
   for (const c of st.candidates || []) {
     ctx.strokeStyle = "#1565ff"; ctx.setLineDash([3, 3]); ctx.lineWidth = 1.5;
     ctx.beginPath(); ctx.arc(X(c.x), Y(c.y), 0.45 * s, 0, 7); ctx.stroke(); ctx.setLineDash([]);
   }
-  // --- найденные «точки»
+  // найденные «точки»
   for (const d of st.dots || []) {
     ctx.fillStyle = COLOR_HEX[d.color] || "#999";
     ctx.globalAlpha = 0.55;
@@ -204,7 +204,7 @@ function drawMap() {
     ctx.globalAlpha = 1;
   }
 
-  // --- обнаруженные опоры
+  // обнаруженные опоры
   const rows = last ? last.insulators || [] : [];
   const byId = {};
   for (const t of st.towers || []) byId[t.id] = t;
@@ -212,7 +212,7 @@ function drawMap() {
   for (const t of fromRows) { byId[t.id] = Object.assign({}, byId[t.id] || {}, { id: t.id, x: t.x, y: t.y, ins: t.ins }); }
   for (const t of Object.values(byId)) drawTower(t);
 
-  // --- траектория и дрон
+  // траектория и дрон
   const tr = last ? last.trail || [] : [];
   if (tr.length > 1) {
     ctx.strokeStyle = "#ff7043"; ctx.lineWidth = 2; ctx.setLineDash([]);
@@ -261,7 +261,7 @@ function drawTower(t) {
   ctx.moveTo(X(t.x + f[0] * 0.34 + a[0] * 0.1), Y(t.y + f[1] * 0.34 + a[1] * 0.1));
   ctx.lineTo(X(t.x + f[0] * 0.34 - a[0] * 0.1), Y(t.y + f[1] * 0.34 - a[1] * 0.1));
   ctx.stroke();
-  // изоляторы: верхний ярус (1,2) ближе к краю, нижний (4,3) — чуть к опоре
+  // изоляторы: верхний ярус (1,2) ближе к краю, нижний (4,3) - чуть к опоре
   const slots = { 1: [+1, 0.10], 2: [-1, 0.10], 3: [-1, -0.10], 4: [+1, -0.10] };
   for (const n of [1, 2, 3, 4]) {
     const [sg, off] = slots[n];
@@ -299,7 +299,7 @@ function drawDrone(d) {
   ctx.fillText("z=" + (d.z || 0).toFixed(1) + " м", cx + 12, cy + 8);
 }
 
-// ---------------------------------------------------------------- цикл
+// цикл
 function render() {
   if (!last) return renderOffline();
   renderHeader();

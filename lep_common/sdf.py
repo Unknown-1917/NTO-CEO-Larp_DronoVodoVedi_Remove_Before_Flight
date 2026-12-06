@@ -10,9 +10,7 @@ from . import tower_spec as TS
 Vec = Sequence[float]
 
 
-# --------------------------------------------------------------------------- #
 # Примитивы
-# --------------------------------------------------------------------------- #
 def pose_str(x=0.0, y=0.0, z=0.0, roll=0.0, pitch=0.0, yaw=0.0) -> str:
     return " ".join(f"{v:.5f}" for v in (x, y, z, roll, pitch, yaw))
 
@@ -157,9 +155,7 @@ def model_config(name: str, description: str, sdf_file: str = "model.sdf") -> st
     )
 
 
-# --------------------------------------------------------------------------- #
 # Опора
-# --------------------------------------------------------------------------- #
 def build_tower_link() -> Link:
     L = Link("link")
     hw = TS.half_width
@@ -171,41 +167,41 @@ def build_tower_link() -> Link:
         h = hw(z)
         return [(h, h, z), (-h, h, z), (-h, -h, z), (h, -h, z)][k]
 
-    # --- Опорные пластины основания (лежат на земле) -----------------------
+    # Опорные пластины основания (лежат на земле)
     for k in range(4):
         cx, cy, _ = corner(k, 0.0)
         L.box((0.11, 0.11, 0.010), (cx, cy, 0.005, 0, 0, 0), STEEL_DARK, prefix="base_plate")
 
-    # --- Четыре наклонные стойки ------------------------------------------
+    # Четыре наклонные стойки
     z0 = 0.010
     for k in range(4):
         a = corner(k, z0)
         b = corner(k, H)
         L.bar(a, b, W_POST, STEEL, collision=True, prefix="post")
 
-    # --- Горизонтальные связи (кольца) --------------------------------------
+    # Горизонтальные связи (кольца)
     for z in TS.LEVELS:
         for k in range(4):
             L.bar(corner(k, z), corner((k + 1) % 4, z), W_TIE, STEEL, prefix="tie")
 
-    # --- Диагональные раскосы (X) на каждой грани каждой секции -------------
+    # Диагональные раскосы (X) на каждой грани каждой секции
     for z_lo, z_hi in zip(TS.LEVELS[:-1], TS.LEVELS[1:]):
         for k in range(4):
             k2 = (k + 1) % 4
             L.bar(corner(k, z_lo), corner(k2, z_hi), W_DIAG, STEEL, prefix="diag")
             L.bar(corner(k2, z_lo), corner(k, z_hi), W_DIAG, STEEL, prefix="diag")
 
-    # --- Узловые пластины (стойка/связь/раскос) ----------------------------
+    # Узловые пластины (стойка/связь/раскос)
     for z in TS.LEVELS[1:]:
         for k in range(4):
             cx, cy, cz = corner(k, z)
             L.box((NODE, NODE, NODE), (cx, cy, cz, 0, 0, 0), STEEL_DARK, prefix="node")
 
-    # --- Верхняя крышка -----------------------------------------------------
+    # Верхняя крышка
     L.box((2 * TS.TOP_HALF + 0.02, 2 * TS.TOP_HALF + 0.02, 0.012),
           (0, 0, H + 0.006, 0, 0, 0), STEEL_DARK, prefix="cap")
 
-    # --- Траверсы с треугольными подкосами -----------------------------------
+    # Траверсы с треугольными подкосами
     for tier, zt in TS.ARM_TIER_Z.items():
         for s in (+1, -1):
             y_r = s * hw(zt)
@@ -222,7 +218,7 @@ def build_tower_link() -> Link:
             # проушина под изолятор на внешнем конце
             L.box((0.032, 0.032, 0.017), (0, y_e, zt - 0.0165, 0, 0, 0), STEEL_DARK, prefix=f"hook_{tier}")
 
-    # --- Табличка на лицевой стороне (+X) ------------------------------------
+    # Табличка на лицевой стороне (+X)
     px, pz = TS.plate_center_local()
     tilt = -TS.FACE_TILT   # поворот вокруг Y: нормаль табличка -> (cos, 0, sin)
     L.box((TS.PLATE_THICK, TS.PLATE_SIZE, TS.PLATE_SIZE), (px, 0, pz, 0, tilt, 0), GRAY_PLATE, prefix="plate_gray")
@@ -237,9 +233,7 @@ def tower_model_xml(name: str = "lep_tower") -> str:
     return wrap_sdf(wrap_model(name, [build_tower_link()]))
 
 
-# --------------------------------------------------------------------------- #
-# Изолятор (начало модели — точка подвеса, изолятор свисает вниз)
-# --------------------------------------------------------------------------- #
+# Изолятор (начало модели - точка подвеса, изолятор свисает вниз)
 def build_insulator_link(color: str) -> Link:
     L = Link("link")
     col = Material(TS.COLORS[color], specular=0.05)
@@ -256,11 +250,9 @@ def insulator_model_xml(color: str, name: str | None = None) -> str:
     return wrap_sdf(wrap_model(name, [build_insulator_link(color)]))
 
 
-# --------------------------------------------------------------------------- #
 # Пролёт: 4 провода между нижними концами изоляторов соседних опор
-# --------------------------------------------------------------------------- #
 def wire_polyline(p0: Vec, p1: Vec, segments: int = 8, sag_ratio: float = 0.03, max_sag: float = 0.12):
-    """Точки провисающего провода (парабола), провис ≤ max_sag."""
+    """Точки провисающего провода (парабола), провис <= max_sag."""
     horiz = math.hypot(p1[0] - p0[0], p1[1] - p0[1])
     sag = min(max_sag, sag_ratio * horiz)
     pts = []
@@ -298,9 +290,7 @@ def default_span_wires(length: float = 3.0) -> dict:
     return w
 
 
-# --------------------------------------------------------------------------- #
 # Маркер ArUco: плоскость с текстурой
-# --------------------------------------------------------------------------- #
 def marker_model_xml(marker_id: int, x: float, y: float, size_white: float, texture_uri: str,
                      z: float = 0.001, yaw: float = 0.0) -> str:
     return f"""  <model name="aruco_{marker_id}">
@@ -332,9 +322,7 @@ def marker_model_xml(marker_id: int, x: float, y: float, size_white: float, text
   </model>"""
 
 
-# --------------------------------------------------------------------------- #
 # Мир (шапка идентична clover2_gz_sim/worlds/clover2_aruco.sdf)
-# --------------------------------------------------------------------------- #
 WORLD_NAME = "clover2_aruco"   # имя мира жёстко используется мостами clover2_gz_sim
 
 _WORLD_HEAD = """<?xml version="1.0" encoding="UTF-8" ?>

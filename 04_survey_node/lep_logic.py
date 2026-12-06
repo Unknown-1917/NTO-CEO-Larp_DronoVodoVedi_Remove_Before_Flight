@@ -1,4 +1,4 @@
-"""Логика объединения наблюдений (без ROS): точки → опоры, голосование по изоляторам, точки обзора."""
+"""Кластеризация точек, поиск опор, маршрут и голосование."""
 
 from __future__ import annotations
 
@@ -18,9 +18,7 @@ PAIR_TOLERANCE = 0.18
 DOT_MERGE_RADIUS = 0.15
 
 
-# --------------------------------------------------------------------------- #
 # Накопление «точек» (верхних изоляторов), видимых сверху
-# --------------------------------------------------------------------------- #
 @dataclass
 class DotCluster:
     x: float
@@ -72,7 +70,7 @@ class TowerHypothesis:
 
 
 def find_towers(clusters: Sequence[DotCluster], min_obs: int = 1) -> List[TowerHypothesis]:
-    """Пары точек на расстоянии ≈1.2 м -> опоры. Каждая точка используется один раз."""
+    """Пары точек на расстоянии ~1.2 м -> опоры. Каждая точка используется один раз."""
     pairs = []
     cl = [c for c in clusters if c.n >= min_obs]
     for i in range(len(cl)):
@@ -104,15 +102,13 @@ def lonely_dots(clusters: Sequence[DotCluster], towers: Sequence[TowerHypothesis
     return res
 
 
-# --------------------------------------------------------------------------- #
 # Маршрут обзора сверху
-# --------------------------------------------------------------------------- #
 def grid_waypoints(x0: float, x1: float, y0: float, y1: float, spacing: float,
                    shifted: bool = False, start: Tuple[float, float] = (0.0, 0.0)) -> List[Tuple[float, float]]:
     """Точки съёмки («змейка» по столбцам, начиная с ближайшего к старту).
 
-    Область делится на ячейки не больше `spacing`; съёмка — над центром ячейки
-    (shifted=True — над углами ячеек: те же точки, сдвинутые на полшага, другой параллакс).
+    Область делится на ячейки не больше `spacing`; съёмка - над центром ячейки
+    (shifted=True - над углами ячеек: те же точки, сдвинутые на полшага, другой параллакс).
     """
     nx = max(1, math.ceil((x1 - x0) / spacing))
     ny = max(1, math.ceil((y1 - y0) / spacing))
@@ -133,11 +129,9 @@ def grid_waypoints(x0: float, x1: float, y0: float, y1: float, spacing: float,
     return pts
 
 
-# --------------------------------------------------------------------------- #
 # Уточнение ориентации по линии опор
-# --------------------------------------------------------------------------- #
 def line_direction(centres: Sequence[Tuple[float, float]]) -> Optional[Tuple[float, float]]:
-    """Направление линии опор (ось провисания проводов). Нужны ≥2 опоры."""
+    """Направление линии опор (ось провисания проводов). Нужны >=2 опоры."""
     if len(centres) < 2:
         return None
     P = np.array(centres, dtype=float)
@@ -149,7 +143,7 @@ def line_direction(centres: Sequence[Tuple[float, float]]) -> Optional[Tuple[flo
 
 def refine_normal(hyp_normal: Tuple[float, float], line_dir: Optional[Tuple[float, float]],
                   max_angle_deg: float = 14.0) -> Tuple[float, float]:
-    """Нормаль грани: по траверсе (±перпендикуляр) и, если согласуется, по линии опор."""
+    """Нормаль грани: по траверсе (+/-перпендикуляр) и, если согласуется, по линии опор."""
     if line_dir is None:
         return hyp_normal
     ld = np.array(line_dir)
@@ -165,9 +159,7 @@ def refine_normal(hyp_normal: Tuple[float, float], line_dir: Optional[Tuple[floa
     return hyp_normal
 
 
-# --------------------------------------------------------------------------- #
 # Точки обзора передней камеры
-# --------------------------------------------------------------------------- #
 VIEW_DIST_NOMINAL = 1.20     # от оси опоры до камеры, м
 VIEW_DIST_MIN = 0.95
 NEIGHBOUR_MARGIN = 0.90      # минимальное расстояние от точки обзора до соседней опоры, м
@@ -175,7 +167,7 @@ NEIGHBOUR_MARGIN = 0.90      # минимальное расстояние от 
 
 def viewpoint(centre: Tuple[float, float], normal: Tuple[float, float], side: int,
               others: Sequence[Tuple[float, float]]) -> Tuple[float, float, float]:
-    """Точка обзора с стороны side*normal: (x, y, yaw — на опору).
+    """Точка обзора с стороны side*normal: (x, y, yaw - на опору).
 
     Расстояние D выбирается так, чтобы соседняя опора на этой стороне оставалась дальше
     NEIGHBOUR_MARGIN (D = clamp(gap − margin, 0.95, 1.2)).
@@ -194,9 +186,7 @@ def viewpoint(centre: Tuple[float, float], normal: Tuple[float, float], side: in
     return x, y, yaw
 
 
-# --------------------------------------------------------------------------- #
 # Итоговые записи по изоляторам
-# --------------------------------------------------------------------------- #
 @dataclass
 class TowerRecord:
     tower_id: int

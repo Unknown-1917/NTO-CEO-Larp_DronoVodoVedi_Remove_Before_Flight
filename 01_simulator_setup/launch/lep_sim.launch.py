@@ -1,22 +1,4 @@
-"""Запуск симулятора Clover2 для задачи обследования ЛЭП.
-
-Отличия от штатного `ros2 launch clover2_sim gz_simple.launch.py`:
-  * мир берётся из репозитория (`generated/lep_world.sdf`, мир называется `clover2_aruco`);
-  * карта маркеров для локализации — `generated/aruco_map.yaml`; она построена из тех же
-    параметров (config/arena.yaml), что и маркеры в мире, поэтому id/координаты/размеры совпадают;
-  * включена передняя камера (`/front_camera/camera/{image_raw,camera_info}`) одновременно с
-    нижней (`/main_camera/camera/...`); TF-кадры камер публикует clover2_description;
-  * в GZ_SIM_RESOURCE_PATH добавлены модели ЛЭП и текстуры маркеров;
-  * (необязательно) GUI Gazebo автоматически следует за дроном — для записи видео.
-
-Запуск:
-    ros2 launch ~/lep_nto/01_simulator_setup/launch/lep_sim.launch.py
-Аргументы:
-    world_file:=<путь к .sdf>   (по умолчанию generated/lep_world.sdf)
-    map_file:=<путь к .yaml>    (по умолчанию generated/aruco_map.yaml)
-    gui:=false                  (без окна; камеры продолжают работать)
-    follow_drone:=false         (не включать слежение камерой GUI)
-"""
+"""Запуск Gazebo с миром ЛЭП и Clover2."""
 
 import os
 from pathlib import Path
@@ -104,7 +86,7 @@ def generate_launch_description():
         ),
     ]
 
-    # --- пути ресурсов Gazebo: модели ЛЭП + текстуры маркеров --------------------------
+    # пути ресурсов Gazebo: модели ЛЭП + текстуры маркеров
     resource_path = SetEnvironmentVariable(
         name="GZ_SIM_RESOURCE_PATH",
         value=[
@@ -124,7 +106,7 @@ def generate_launch_description():
         ],
     )
 
-    # --- мост Gazebo <-> ROS (общий: clock и т.п.) -------------------------------------
+    # мост Gazebo <-> ROS (общий: clock и т.п.)
     bridge = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             PathJoinSubstitution([FindPackageShare("clover2_gz_sim"), "launch", "bridge.launch.py"])
@@ -132,7 +114,7 @@ def generate_launch_description():
         launch_arguments={"use_sim_time": use_sim_time}.items(),
     )
 
-    # --- дрон: генерация SDF из xacro, спавн, PX4 SITL; ОБЕ камеры включены -------------
+    # дрон: генерация SDF из xacro, спавн, PX4 SITL; ОБЕ камеры включены
     spawn = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(os.path.join(pkg_gz_sim, "launch", "spawn.launch.py")),
         launch_arguments={
@@ -147,7 +129,7 @@ def generate_launch_description():
         }.items(),
     )
 
-    # --- стек Clover2: MAVROS, камеры, локализация по нашей карте маркеров -------------
+    # стек Clover2: MAVROS, камеры, локализация по нашей карте маркеров
     clover2 = IncludeLaunchDescription(
         AnyLaunchDescriptionSource(
             os.path.join(get_package_share_directory("clover2_bringup"), "launch", "klever5.launch.xml")
@@ -165,7 +147,7 @@ def generate_launch_description():
         }.items(),
     )
 
-    # --- GUI Gazebo следует за дроном (для записи видео) -------------------------------
+    # GUI Gazebo следует за дроном (для записи видео)
     follow = TimerAction(
         period=20.0,
         actions=[
