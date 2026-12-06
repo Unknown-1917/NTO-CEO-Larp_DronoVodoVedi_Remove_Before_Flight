@@ -541,6 +541,8 @@ class SurveyNode:
                 continue
             if any(math.hypot(h.x - rx, h.y - ry) < 0.8 for rx, ry in self.rejected):
                 continue
+            if any(math.hypot(h.x - o.x, h.y - o.y) < 0.8 for o in out):
+                continue
             out.append(h)
         return out
 
