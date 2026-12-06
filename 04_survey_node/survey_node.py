@@ -56,6 +56,11 @@ except Exception:  # pragma: no cover
     CommandLong = None
 
 try:
+    from mavros_msgs.srv import SetMode  # noqa: E402
+except Exception:  # pragma: no cover
+    SetMode = None
+
+try:
     from geometry_msgs.msg import PoseStamped  # noqa: E402
 except Exception:  # pragma: no cover
     PoseStamped = None
@@ -164,13 +169,17 @@ class SurveyNode:
         self._force_cli = None
         if CommandLong is not None:
             self._force_cli = self.drone.create_client(CommandLong, "/mavros/cmd/command")
+        self._set_mode_cli = None
+        if SetMode is not None:
+            self._set_mode_cli = self.drone.create_client(SetMode, "/mavros/set_mode")
         self._fcu_state = None
         self._local_pose = None
         self._fcu_wait_enabled = State is not None
         if State is not None:
             self.drone.create_subscription(State, "/mavros/state", self._on_fcu_state, 10)
         if PoseStamped is not None:
-            self.drone.create_subscription(PoseStamped, "/mavros/local_position/pose", self._on_local_pose, 10)
+            pose_qos = QoSProfile(depth=1, reliability=QoSReliabilityPolicy.BEST_EFFORT)
+            self.drone.create_subscription(PoseStamped, "/mavros/local_position/pose", self._on_local_pose, pose_qos)
 
         self.state = "idle"
         self.message = "Ожидание команды «Старт»"
@@ -385,17 +394,40 @@ class SurveyNode:
             if s is None or not s.connected or s.armed:
                 time.sleep(0.2)
                 continue
-            # PX4 готов к OFFBOARD только после готовой локальной оценки и STANDBY/ACTIVE.
-            status_ok = getattr(s, "system_status", 0) >= 3
             pose = getattr(self, "_local_pose", None)
             pose_ok = pose is not None and all(
                 math.isfinite(v) for v in (pose.pose.position.x, pose.pose.position.y, pose.pose.position.z)
             )
-            if status_ok and pose_ok:
-                time.sleep(1.5)
+            if pose_ok:
+                time.sleep(2.0)
                 return
             time.sleep(0.2)
         raise MissionAbort("error", "FCU не готов: нет локальной позиции или дрон уже в полёте")
+
+    def _ensure_flight_mode(self, timeout=10.0):
+        """Если PX4 завис в AUTO.LAND/AUTO.RTL, переключаем его в POSCTL."""
+        s = getattr(self, "_fcu_state", None)
+        if s is None:
+            return
+        mode = getattr(s, "mode", "")
+        if mode not in ("AUTO.LAND", "AUTO.RTL", "AUTO.RETURN"):
+            return
+        if getattr(self, "_set_mode_cli", None) is None:
+            return
+        if not self._set_mode_cli.wait_for_service(timeout_sec=2.0):
+            return
+        req = SetMode.Request()
+        req.base_mode = 0
+        req.custom_mode = "POSCTL"
+        self._set_mode_cli.call_async(req)
+        self.log.info(f"PX4 был в {mode}, переключаю в POSCTL")
+        t0 = time.monotonic()
+        while time.monotonic() - t0 < timeout:
+            self._check()
+            s = getattr(self, "_fcu_state", None)
+            if s is not None and getattr(s, "mode", "") not in ("AUTO.LAND", "AUTO.RTL", "AUTO.RETURN"):
+                return
+            time.sleep(0.2)
 
     def _wait_pose(self, timeout=90.0):
         t0 = time.monotonic()
@@ -513,6 +545,7 @@ class SurveyNode:
         a = self.a
         self._set("takeoff", "Ожидание FCU")
         self._wait_fcu()
+        self._ensure_flight_mode()
         self._set("takeoff", "Взлёт для инициализации локализации")
         try:
             self._nav(0.0, 0.0, a.takeoff_rel, frame="base_link", speed=0.6)
