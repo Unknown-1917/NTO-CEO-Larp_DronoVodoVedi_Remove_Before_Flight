@@ -44,8 +44,10 @@ from clover2_fcu_bridge import NavigationCanceledError, NavigationError, Navigat
 from lep_msgs.msg import Insulator, InsulatorArray  # noqa: E402
 
 try:
+    from mavros_msgs.msg import State  # noqa: E402
     from mavros_msgs.srv import CommandLong  # noqa: E402
 except Exception:  # pragma: no cover
+    State = None
     CommandLong = None
 
 NAN = float("nan")
@@ -151,6 +153,10 @@ class SurveyNode:
         self._force_cli = None
         if CommandLong is not None:
             self._force_cli = self.drone.create_client(CommandLong, "/mavros/cmd/command")
+        self._fcu_state = None
+        self._fcu_wait_enabled = State is not None
+        if State is not None:
+            self.drone.create_subscription(State, "/mavros/state", self._on_fcu_state, 10)
 
         self.state = "idle"
         self.message = "Ожидание команды «Старт»"
@@ -349,6 +355,21 @@ class SurveyNode:
         if p.z < z - 0.3:
             self._nav(p.x, p.y, z, yaw=p.yaw, speed=speed)
 
+    def _on_fcu_state(self, msg):
+        self._fcu_state = msg
+
+    def _wait_fcu(self, timeout=60.0):
+        if not getattr(self, "_fcu_wait_enabled", False):
+            return
+        t0 = time.monotonic()
+        while time.monotonic() - t0 < timeout:
+            self._check()
+            s = getattr(self, "_fcu_state", None)
+            if s is not None and s.connected and not s.armed:
+                return
+            time.sleep(0.2)
+        raise MissionAbort("error", "FCU не готов: нет /mavros/state или дрон уже в полёте")
+
     def _wait_pose(self, timeout=90.0):
         t0 = time.monotonic()
         while time.monotonic() - t0 < timeout:
@@ -463,6 +484,8 @@ class SurveyNode:
 
     def _mission_body(self):
         a = self.a
+        self._set("takeoff", "Ожидание FCU")
+        self._wait_fcu()
         self._set("takeoff", "Взлёт для инициализации локализации")
         self._nav(0.0, 0.0, a.takeoff_rel, frame="base_link", speed=0.6)
         p0 = self._wait_pose()
