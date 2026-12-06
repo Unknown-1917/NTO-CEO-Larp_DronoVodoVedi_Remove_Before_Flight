@@ -1,0 +1,1430 @@
+<?xml version="1.0" ?>
+<sdf version="1.9">
+  <model name="lep_tower">
+    <static>true</static>
+    <link name="link">
+      <visual name="base_plate_001">
+        <pose>0.30000 0.30000 0.00500 0.00000 0.00000 0.00000</pose>
+        <geometry>
+          <box><size>0.11000 0.11000 0.01000</size></box>
+        </geometry>
+        <material>
+          <ambient>0.4600 0.4800 0.5000 1</ambient>
+          <diffuse>0.4600 0.4800 0.5000 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="base_plate_002">
+        <pose>-0.30000 0.30000 0.00500 0.00000 0.00000 0.00000</pose>
+        <geometry>
+          <box><size>0.11000 0.11000 0.01000</size></box>
+        </geometry>
+        <material>
+          <ambient>0.4600 0.4800 0.5000 1</ambient>
+          <diffuse>0.4600 0.4800 0.5000 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="base_plate_003">
+        <pose>-0.30000 -0.30000 0.00500 0.00000 0.00000 0.00000</pose>
+        <geometry>
+          <box><size>0.11000 0.11000 0.01000</size></box>
+        </geometry>
+        <material>
+          <ambient>0.4600 0.4800 0.5000 1</ambient>
+          <diffuse>0.4600 0.4800 0.5000 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="base_plate_004">
+        <pose>0.30000 -0.30000 0.00500 0.00000 0.00000 0.00000</pose>
+        <geometry>
+          <box><size>0.11000 0.11000 0.01000</size></box>
+        </geometry>
+        <material>
+          <ambient>0.4600 0.4800 0.5000 1</ambient>
+          <diffuse>0.4600 0.4800 0.5000 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="post_005">
+        <pose>0.19933 0.19933 0.75500 0.00000 -1.38442 -2.35619</pose>
+        <geometry>
+          <box><size>1.51626 0.02800 0.02800</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="post_006">
+        <pose>-0.19933 0.19933 0.75500 0.00000 -1.38442 -0.78540</pose>
+        <geometry>
+          <box><size>1.51626 0.02800 0.02800</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="post_007">
+        <pose>-0.19933 -0.19933 0.75500 0.00000 -1.38442 0.78540</pose>
+        <geometry>
+          <box><size>1.51626 0.02800 0.02800</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="post_008">
+        <pose>0.19933 -0.19933 0.75500 0.00000 -1.38442 2.35619</pose>
+        <geometry>
+          <box><size>1.51626 0.02800 0.02800</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="tie_009">
+        <pose>0.00000 0.29600 0.03000 0.00000 -0.00000 3.14159</pose>
+        <geometry>
+          <box><size>0.59200 0.01800 0.01800</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="tie_010">
+        <pose>-0.29600 0.00000 0.03000 0.00000 -0.00000 -1.57080</pose>
+        <geometry>
+          <box><size>0.59200 0.01800 0.01800</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="tie_011">
+        <pose>0.00000 -0.29600 0.03000 0.00000 -0.00000 0.00000</pose>
+        <geometry>
+          <box><size>0.59200 0.01800 0.01800</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="tie_012">
+        <pose>0.29600 0.00000 0.03000 0.00000 -0.00000 1.57080</pose>
+        <geometry>
+          <box><size>0.59200 0.01800 0.01800</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="tie_013">
+        <pose>0.00000 0.26000 0.30000 0.00000 -0.00000 3.14159</pose>
+        <geometry>
+          <box><size>0.52000 0.01800 0.01800</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="tie_014">
+        <pose>-0.26000 0.00000 0.30000 0.00000 -0.00000 -1.57080</pose>
+        <geometry>
+          <box><size>0.52000 0.01800 0.01800</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="tie_015">
+        <pose>0.00000 -0.26000 0.30000 0.00000 -0.00000 0.00000</pose>
+        <geometry>
+          <box><size>0.52000 0.01800 0.01800</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="tie_016">
+        <pose>0.26000 0.00000 0.30000 0.00000 -0.00000 1.57080</pose>
+        <geometry>
+          <box><size>0.52000 0.01800 0.01800</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="tie_017">
+        <pose>0.00000 0.22000 0.60000 0.00000 -0.00000 3.14159</pose>
+        <geometry>
+          <box><size>0.44000 0.01800 0.01800</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="tie_018">
+        <pose>-0.22000 0.00000 0.60000 0.00000 -0.00000 -1.57080</pose>
+        <geometry>
+          <box><size>0.44000 0.01800 0.01800</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="tie_019">
+        <pose>0.00000 -0.22000 0.60000 0.00000 -0.00000 0.00000</pose>
+        <geometry>
+          <box><size>0.44000 0.01800 0.01800</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="tie_020">
+        <pose>0.22000 0.00000 0.60000 0.00000 -0.00000 1.57080</pose>
+        <geometry>
+          <box><size>0.44000 0.01800 0.01800</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="tie_021">
+        <pose>0.00000 0.18000 0.90000 0.00000 -0.00000 3.14159</pose>
+        <geometry>
+          <box><size>0.36000 0.01800 0.01800</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="tie_022">
+        <pose>-0.18000 0.00000 0.90000 0.00000 -0.00000 -1.57080</pose>
+        <geometry>
+          <box><size>0.36000 0.01800 0.01800</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="tie_023">
+        <pose>0.00000 -0.18000 0.90000 0.00000 -0.00000 0.00000</pose>
+        <geometry>
+          <box><size>0.36000 0.01800 0.01800</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="tie_024">
+        <pose>0.18000 0.00000 0.90000 0.00000 -0.00000 1.57080</pose>
+        <geometry>
+          <box><size>0.36000 0.01800 0.01800</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="tie_025">
+        <pose>0.00000 0.14000 1.20000 0.00000 -0.00000 3.14159</pose>
+        <geometry>
+          <box><size>0.28000 0.01800 0.01800</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="tie_026">
+        <pose>-0.14000 0.00000 1.20000 0.00000 -0.00000 -1.57080</pose>
+        <geometry>
+          <box><size>0.28000 0.01800 0.01800</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="tie_027">
+        <pose>0.00000 -0.14000 1.20000 0.00000 -0.00000 0.00000</pose>
+        <geometry>
+          <box><size>0.28000 0.01800 0.01800</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="tie_028">
+        <pose>0.14000 0.00000 1.20000 0.00000 -0.00000 1.57080</pose>
+        <geometry>
+          <box><size>0.28000 0.01800 0.01800</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="tie_029">
+        <pose>0.00000 0.10000 1.50000 0.00000 -0.00000 3.14159</pose>
+        <geometry>
+          <box><size>0.20000 0.01800 0.01800</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="tie_030">
+        <pose>-0.10000 0.00000 1.50000 0.00000 -0.00000 -1.57080</pose>
+        <geometry>
+          <box><size>0.20000 0.01800 0.01800</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="tie_031">
+        <pose>0.00000 -0.10000 1.50000 0.00000 -0.00000 0.00000</pose>
+        <geometry>
+          <box><size>0.20000 0.01800 0.01800</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="tie_032">
+        <pose>0.10000 0.00000 1.50000 0.00000 -0.00000 1.57080</pose>
+        <geometry>
+          <box><size>0.20000 0.01800 0.01800</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="diag_033">
+        <pose>0.01800 0.27800 0.16500 0.00000 -0.45125 -3.07693</pose>
+        <geometry>
+          <box><size>0.61914 0.01400 0.01400</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="diag_034">
+        <pose>-0.01800 0.27800 0.16500 0.00000 -0.45125 -0.06466</pose>
+        <geometry>
+          <box><size>0.61914 0.01400 0.01400</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="diag_035">
+        <pose>-0.27800 0.01800 0.16500 0.00000 -0.45125 -1.50614</pose>
+        <geometry>
+          <box><size>0.61914 0.01400 0.01400</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="diag_036">
+        <pose>-0.27800 -0.01800 0.16500 0.00000 -0.45125 1.50614</pose>
+        <geometry>
+          <box><size>0.61914 0.01400 0.01400</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="diag_037">
+        <pose>-0.01800 -0.27800 0.16500 0.00000 -0.45125 0.06466</pose>
+        <geometry>
+          <box><size>0.61914 0.01400 0.01400</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="diag_038">
+        <pose>0.01800 -0.27800 0.16500 0.00000 -0.45125 3.07693</pose>
+        <geometry>
+          <box><size>0.61914 0.01400 0.01400</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="diag_039">
+        <pose>0.27800 -0.01800 0.16500 0.00000 -0.45125 1.63545</pose>
+        <geometry>
+          <box><size>0.61914 0.01400 0.01400</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="diag_040">
+        <pose>0.27800 0.01800 0.16500 0.00000 -0.45125 -1.63545</pose>
+        <geometry>
+          <box><size>0.61914 0.01400 0.01400</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="diag_041">
+        <pose>0.02000 0.24000 0.45000 0.00000 -0.55705 -3.05845</pose>
+        <geometry>
+          <box><size>0.56745 0.01400 0.01400</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="diag_042">
+        <pose>-0.02000 0.24000 0.45000 0.00000 -0.55705 -0.08314</pose>
+        <geometry>
+          <box><size>0.56745 0.01400 0.01400</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="diag_043">
+        <pose>-0.24000 0.02000 0.45000 0.00000 -0.55705 -1.48766</pose>
+        <geometry>
+          <box><size>0.56745 0.01400 0.01400</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="diag_044">
+        <pose>-0.24000 -0.02000 0.45000 0.00000 -0.55705 1.48766</pose>
+        <geometry>
+          <box><size>0.56745 0.01400 0.01400</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="diag_045">
+        <pose>-0.02000 -0.24000 0.45000 0.00000 -0.55705 0.08314</pose>
+        <geometry>
+          <box><size>0.56745 0.01400 0.01400</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="diag_046">
+        <pose>0.02000 -0.24000 0.45000 0.00000 -0.55705 3.05845</pose>
+        <geometry>
+          <box><size>0.56745 0.01400 0.01400</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="diag_047">
+        <pose>0.24000 -0.02000 0.45000 0.00000 -0.55705 1.65394</pose>
+        <geometry>
+          <box><size>0.56745 0.01400 0.01400</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="diag_048">
+        <pose>0.24000 0.02000 0.45000 0.00000 -0.55705 -1.65394</pose>
+        <geometry>
+          <box><size>0.56745 0.01400 0.01400</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="diag_049">
+        <pose>0.02000 0.20000 0.75000 0.00000 -0.64111 -3.04192</pose>
+        <geometry>
+          <box><size>0.50160 0.01400 0.01400</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="diag_050">
+        <pose>-0.02000 0.20000 0.75000 0.00000 -0.64111 -0.09967</pose>
+        <geometry>
+          <box><size>0.50160 0.01400 0.01400</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="diag_051">
+        <pose>-0.20000 0.02000 0.75000 0.00000 -0.64111 -1.47113</pose>
+        <geometry>
+          <box><size>0.50160 0.01400 0.01400</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="diag_052">
+        <pose>-0.20000 -0.02000 0.75000 0.00000 -0.64111 1.47113</pose>
+        <geometry>
+          <box><size>0.50160 0.01400 0.01400</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="diag_053">
+        <pose>-0.02000 -0.20000 0.75000 0.00000 -0.64111 0.09967</pose>
+        <geometry>
+          <box><size>0.50160 0.01400 0.01400</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="diag_054">
+        <pose>0.02000 -0.20000 0.75000 0.00000 -0.64111 3.04192</pose>
+        <geometry>
+          <box><size>0.50160 0.01400 0.01400</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="diag_055">
+        <pose>0.20000 -0.02000 0.75000 0.00000 -0.64111 1.67046</pose>
+        <geometry>
+          <box><size>0.50160 0.01400 0.01400</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="diag_056">
+        <pose>0.20000 0.02000 0.75000 0.00000 -0.64111 -1.67046</pose>
+        <geometry>
+          <box><size>0.50160 0.01400 0.01400</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="diag_057">
+        <pose>0.02000 0.16000 1.05000 0.00000 -0.74928 -3.01724</pose>
+        <geometry>
+          <box><size>0.44045 0.01400 0.01400</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="diag_058">
+        <pose>-0.02000 0.16000 1.05000 0.00000 -0.74928 -0.12435</pose>
+        <geometry>
+          <box><size>0.44045 0.01400 0.01400</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="diag_059">
+        <pose>-0.16000 0.02000 1.05000 0.00000 -0.74928 -1.44644</pose>
+        <geometry>
+          <box><size>0.44045 0.01400 0.01400</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="diag_060">
+        <pose>-0.16000 -0.02000 1.05000 0.00000 -0.74928 1.44644</pose>
+        <geometry>
+          <box><size>0.44045 0.01400 0.01400</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="diag_061">
+        <pose>-0.02000 -0.16000 1.05000 0.00000 -0.74928 0.12435</pose>
+        <geometry>
+          <box><size>0.44045 0.01400 0.01400</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="diag_062">
+        <pose>0.02000 -0.16000 1.05000 0.00000 -0.74928 3.01724</pose>
+        <geometry>
+          <box><size>0.44045 0.01400 0.01400</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="diag_063">
+        <pose>0.16000 -0.02000 1.05000 0.00000 -0.74928 1.69515</pose>
+        <geometry>
+          <box><size>0.44045 0.01400 0.01400</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="diag_064">
+        <pose>0.16000 0.02000 1.05000 0.00000 -0.74928 -1.69515</pose>
+        <geometry>
+          <box><size>0.44045 0.01400 0.01400</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="diag_065">
+        <pose>0.02000 0.12000 1.35000 0.00000 -0.88936 -2.97644</pose>
+        <geometry>
+          <box><size>0.38626 0.01400 0.01400</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="diag_066">
+        <pose>-0.02000 0.12000 1.35000 0.00000 -0.88936 -0.16515</pose>
+        <geometry>
+          <box><size>0.38626 0.01400 0.01400</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="diag_067">
+        <pose>-0.12000 0.02000 1.35000 0.00000 -0.88936 -1.40565</pose>
+        <geometry>
+          <box><size>0.38626 0.01400 0.01400</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="diag_068">
+        <pose>-0.12000 -0.02000 1.35000 0.00000 -0.88936 1.40565</pose>
+        <geometry>
+          <box><size>0.38626 0.01400 0.01400</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="diag_069">
+        <pose>-0.02000 -0.12000 1.35000 0.00000 -0.88936 0.16515</pose>
+        <geometry>
+          <box><size>0.38626 0.01400 0.01400</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="diag_070">
+        <pose>0.02000 -0.12000 1.35000 0.00000 -0.88936 2.97644</pose>
+        <geometry>
+          <box><size>0.38626 0.01400 0.01400</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="diag_071">
+        <pose>0.12000 -0.02000 1.35000 0.00000 -0.88936 1.73595</pose>
+        <geometry>
+          <box><size>0.38626 0.01400 0.01400</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="diag_072">
+        <pose>0.12000 0.02000 1.35000 0.00000 -0.88936 -1.73595</pose>
+        <geometry>
+          <box><size>0.38626 0.01400 0.01400</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="node_073">
+        <pose>0.26000 0.26000 0.30000 0.00000 0.00000 0.00000</pose>
+        <geometry>
+          <box><size>0.04000 0.04000 0.04000</size></box>
+        </geometry>
+        <material>
+          <ambient>0.4600 0.4800 0.5000 1</ambient>
+          <diffuse>0.4600 0.4800 0.5000 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="node_074">
+        <pose>-0.26000 0.26000 0.30000 0.00000 0.00000 0.00000</pose>
+        <geometry>
+          <box><size>0.04000 0.04000 0.04000</size></box>
+        </geometry>
+        <material>
+          <ambient>0.4600 0.4800 0.5000 1</ambient>
+          <diffuse>0.4600 0.4800 0.5000 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="node_075">
+        <pose>-0.26000 -0.26000 0.30000 0.00000 0.00000 0.00000</pose>
+        <geometry>
+          <box><size>0.04000 0.04000 0.04000</size></box>
+        </geometry>
+        <material>
+          <ambient>0.4600 0.4800 0.5000 1</ambient>
+          <diffuse>0.4600 0.4800 0.5000 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="node_076">
+        <pose>0.26000 -0.26000 0.30000 0.00000 0.00000 0.00000</pose>
+        <geometry>
+          <box><size>0.04000 0.04000 0.04000</size></box>
+        </geometry>
+        <material>
+          <ambient>0.4600 0.4800 0.5000 1</ambient>
+          <diffuse>0.4600 0.4800 0.5000 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="node_077">
+        <pose>0.22000 0.22000 0.60000 0.00000 0.00000 0.00000</pose>
+        <geometry>
+          <box><size>0.04000 0.04000 0.04000</size></box>
+        </geometry>
+        <material>
+          <ambient>0.4600 0.4800 0.5000 1</ambient>
+          <diffuse>0.4600 0.4800 0.5000 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="node_078">
+        <pose>-0.22000 0.22000 0.60000 0.00000 0.00000 0.00000</pose>
+        <geometry>
+          <box><size>0.04000 0.04000 0.04000</size></box>
+        </geometry>
+        <material>
+          <ambient>0.4600 0.4800 0.5000 1</ambient>
+          <diffuse>0.4600 0.4800 0.5000 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="node_079">
+        <pose>-0.22000 -0.22000 0.60000 0.00000 0.00000 0.00000</pose>
+        <geometry>
+          <box><size>0.04000 0.04000 0.04000</size></box>
+        </geometry>
+        <material>
+          <ambient>0.4600 0.4800 0.5000 1</ambient>
+          <diffuse>0.4600 0.4800 0.5000 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="node_080">
+        <pose>0.22000 -0.22000 0.60000 0.00000 0.00000 0.00000</pose>
+        <geometry>
+          <box><size>0.04000 0.04000 0.04000</size></box>
+        </geometry>
+        <material>
+          <ambient>0.4600 0.4800 0.5000 1</ambient>
+          <diffuse>0.4600 0.4800 0.5000 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="node_081">
+        <pose>0.18000 0.18000 0.90000 0.00000 0.00000 0.00000</pose>
+        <geometry>
+          <box><size>0.04000 0.04000 0.04000</size></box>
+        </geometry>
+        <material>
+          <ambient>0.4600 0.4800 0.5000 1</ambient>
+          <diffuse>0.4600 0.4800 0.5000 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="node_082">
+        <pose>-0.18000 0.18000 0.90000 0.00000 0.00000 0.00000</pose>
+        <geometry>
+          <box><size>0.04000 0.04000 0.04000</size></box>
+        </geometry>
+        <material>
+          <ambient>0.4600 0.4800 0.5000 1</ambient>
+          <diffuse>0.4600 0.4800 0.5000 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="node_083">
+        <pose>-0.18000 -0.18000 0.90000 0.00000 0.00000 0.00000</pose>
+        <geometry>
+          <box><size>0.04000 0.04000 0.04000</size></box>
+        </geometry>
+        <material>
+          <ambient>0.4600 0.4800 0.5000 1</ambient>
+          <diffuse>0.4600 0.4800 0.5000 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="node_084">
+        <pose>0.18000 -0.18000 0.90000 0.00000 0.00000 0.00000</pose>
+        <geometry>
+          <box><size>0.04000 0.04000 0.04000</size></box>
+        </geometry>
+        <material>
+          <ambient>0.4600 0.4800 0.5000 1</ambient>
+          <diffuse>0.4600 0.4800 0.5000 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="node_085">
+        <pose>0.14000 0.14000 1.20000 0.00000 0.00000 0.00000</pose>
+        <geometry>
+          <box><size>0.04000 0.04000 0.04000</size></box>
+        </geometry>
+        <material>
+          <ambient>0.4600 0.4800 0.5000 1</ambient>
+          <diffuse>0.4600 0.4800 0.5000 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="node_086">
+        <pose>-0.14000 0.14000 1.20000 0.00000 0.00000 0.00000</pose>
+        <geometry>
+          <box><size>0.04000 0.04000 0.04000</size></box>
+        </geometry>
+        <material>
+          <ambient>0.4600 0.4800 0.5000 1</ambient>
+          <diffuse>0.4600 0.4800 0.5000 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="node_087">
+        <pose>-0.14000 -0.14000 1.20000 0.00000 0.00000 0.00000</pose>
+        <geometry>
+          <box><size>0.04000 0.04000 0.04000</size></box>
+        </geometry>
+        <material>
+          <ambient>0.4600 0.4800 0.5000 1</ambient>
+          <diffuse>0.4600 0.4800 0.5000 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="node_088">
+        <pose>0.14000 -0.14000 1.20000 0.00000 0.00000 0.00000</pose>
+        <geometry>
+          <box><size>0.04000 0.04000 0.04000</size></box>
+        </geometry>
+        <material>
+          <ambient>0.4600 0.4800 0.5000 1</ambient>
+          <diffuse>0.4600 0.4800 0.5000 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="node_089">
+        <pose>0.10000 0.10000 1.50000 0.00000 0.00000 0.00000</pose>
+        <geometry>
+          <box><size>0.04000 0.04000 0.04000</size></box>
+        </geometry>
+        <material>
+          <ambient>0.4600 0.4800 0.5000 1</ambient>
+          <diffuse>0.4600 0.4800 0.5000 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="node_090">
+        <pose>-0.10000 0.10000 1.50000 0.00000 0.00000 0.00000</pose>
+        <geometry>
+          <box><size>0.04000 0.04000 0.04000</size></box>
+        </geometry>
+        <material>
+          <ambient>0.4600 0.4800 0.5000 1</ambient>
+          <diffuse>0.4600 0.4800 0.5000 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="node_091">
+        <pose>-0.10000 -0.10000 1.50000 0.00000 0.00000 0.00000</pose>
+        <geometry>
+          <box><size>0.04000 0.04000 0.04000</size></box>
+        </geometry>
+        <material>
+          <ambient>0.4600 0.4800 0.5000 1</ambient>
+          <diffuse>0.4600 0.4800 0.5000 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="node_092">
+        <pose>0.10000 -0.10000 1.50000 0.00000 0.00000 0.00000</pose>
+        <geometry>
+          <box><size>0.04000 0.04000 0.04000</size></box>
+        </geometry>
+        <material>
+          <ambient>0.4600 0.4800 0.5000 1</ambient>
+          <diffuse>0.4600 0.4800 0.5000 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="cap_093">
+        <pose>0.00000 0.00000 1.50600 0.00000 0.00000 0.00000</pose>
+        <geometry>
+          <box><size>0.22000 0.22000 0.01200</size></box>
+        </geometry>
+        <material>
+          <ambient>0.4600 0.4800 0.5000 1</ambient>
+          <diffuse>0.4600 0.4800 0.5000 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="arm_upper_094">
+        <pose>0.02200 0.37000 1.20000 0.00000 -0.00000 1.57080</pose>
+        <geometry>
+          <box><size>0.46000 0.01600 0.01600</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="brace_upper_095">
+        <pose>0.02200 0.31493 1.13000 0.00000 -0.42115 1.57080</pose>
+        <geometry>
+          <box><size>0.34246 0.01400 0.01400</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="arm_upper_096">
+        <pose>-0.02200 0.37000 1.20000 0.00000 -0.00000 1.57080</pose>
+        <geometry>
+          <box><size>0.46000 0.01600 0.01600</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="brace_upper_097">
+        <pose>-0.02200 0.31493 1.13000 0.00000 -0.42115 1.57080</pose>
+        <geometry>
+          <box><size>0.34246 0.01400 0.01400</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="rung_upper_098">
+        <pose>0.00000 0.37000 1.20000 0.00000 -0.00000 0.00000</pose>
+        <geometry>
+          <box><size>0.04400 0.01600 0.01600</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="rung_upper_099">
+        <pose>0.00000 0.60000 1.20000 0.00000 -0.00000 0.00000</pose>
+        <geometry>
+          <box><size>0.04400 0.01600 0.01600</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="gusset_upper_100">
+        <pose>0.00000 0.14000 1.20000 0.00000 0.00000 0.00000</pose>
+        <geometry>
+          <box><size>0.05000 0.04000 0.04000</size></box>
+        </geometry>
+        <material>
+          <ambient>0.4600 0.4800 0.5000 1</ambient>
+          <diffuse>0.4600 0.4800 0.5000 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="hook_upper_101">
+        <pose>0.00000 0.60000 1.18350 0.00000 0.00000 0.00000</pose>
+        <geometry>
+          <box><size>0.03200 0.03200 0.01700</size></box>
+        </geometry>
+        <material>
+          <ambient>0.4600 0.4800 0.5000 1</ambient>
+          <diffuse>0.4600 0.4800 0.5000 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="arm_upper_102">
+        <pose>0.02200 -0.37000 1.20000 0.00000 -0.00000 -1.57080</pose>
+        <geometry>
+          <box><size>0.46000 0.01600 0.01600</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="brace_upper_103">
+        <pose>0.02200 -0.31493 1.13000 0.00000 -0.42115 -1.57080</pose>
+        <geometry>
+          <box><size>0.34246 0.01400 0.01400</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="arm_upper_104">
+        <pose>-0.02200 -0.37000 1.20000 0.00000 -0.00000 -1.57080</pose>
+        <geometry>
+          <box><size>0.46000 0.01600 0.01600</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="brace_upper_105">
+        <pose>-0.02200 -0.31493 1.13000 0.00000 -0.42115 -1.57080</pose>
+        <geometry>
+          <box><size>0.34246 0.01400 0.01400</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="rung_upper_106">
+        <pose>0.00000 -0.37000 1.20000 0.00000 -0.00000 0.00000</pose>
+        <geometry>
+          <box><size>0.04400 0.01600 0.01600</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="rung_upper_107">
+        <pose>0.00000 -0.60000 1.20000 0.00000 -0.00000 0.00000</pose>
+        <geometry>
+          <box><size>0.04400 0.01600 0.01600</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="gusset_upper_108">
+        <pose>0.00000 -0.14000 1.20000 0.00000 0.00000 0.00000</pose>
+        <geometry>
+          <box><size>0.05000 0.04000 0.04000</size></box>
+        </geometry>
+        <material>
+          <ambient>0.4600 0.4800 0.5000 1</ambient>
+          <diffuse>0.4600 0.4800 0.5000 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="hook_upper_109">
+        <pose>0.00000 -0.60000 1.18350 0.00000 0.00000 0.00000</pose>
+        <geometry>
+          <box><size>0.03200 0.03200 0.01700</size></box>
+        </geometry>
+        <material>
+          <ambient>0.4600 0.4800 0.5000 1</ambient>
+          <diffuse>0.4600 0.4800 0.5000 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="arm_lower_110">
+        <pose>0.02200 0.39000 0.90000 0.00000 -0.00000 1.57080</pose>
+        <geometry>
+          <box><size>0.42000 0.01600 0.01600</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="brace_lower_111">
+        <pose>0.02200 0.34053 0.83000 0.00000 -0.45837 1.57080</pose>
+        <geometry>
+          <box><size>0.31639 0.01400 0.01400</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="arm_lower_112">
+        <pose>-0.02200 0.39000 0.90000 0.00000 -0.00000 1.57080</pose>
+        <geometry>
+          <box><size>0.42000 0.01600 0.01600</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="brace_lower_113">
+        <pose>-0.02200 0.34053 0.83000 0.00000 -0.45837 1.57080</pose>
+        <geometry>
+          <box><size>0.31639 0.01400 0.01400</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="rung_lower_114">
+        <pose>0.00000 0.39000 0.90000 0.00000 -0.00000 0.00000</pose>
+        <geometry>
+          <box><size>0.04400 0.01600 0.01600</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="rung_lower_115">
+        <pose>0.00000 0.60000 0.90000 0.00000 -0.00000 0.00000</pose>
+        <geometry>
+          <box><size>0.04400 0.01600 0.01600</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="gusset_lower_116">
+        <pose>0.00000 0.18000 0.90000 0.00000 0.00000 0.00000</pose>
+        <geometry>
+          <box><size>0.05000 0.04000 0.04000</size></box>
+        </geometry>
+        <material>
+          <ambient>0.4600 0.4800 0.5000 1</ambient>
+          <diffuse>0.4600 0.4800 0.5000 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="hook_lower_117">
+        <pose>0.00000 0.60000 0.88350 0.00000 0.00000 0.00000</pose>
+        <geometry>
+          <box><size>0.03200 0.03200 0.01700</size></box>
+        </geometry>
+        <material>
+          <ambient>0.4600 0.4800 0.5000 1</ambient>
+          <diffuse>0.4600 0.4800 0.5000 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="arm_lower_118">
+        <pose>0.02200 -0.39000 0.90000 0.00000 -0.00000 -1.57080</pose>
+        <geometry>
+          <box><size>0.42000 0.01600 0.01600</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="brace_lower_119">
+        <pose>0.02200 -0.34053 0.83000 0.00000 -0.45837 -1.57080</pose>
+        <geometry>
+          <box><size>0.31639 0.01400 0.01400</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="arm_lower_120">
+        <pose>-0.02200 -0.39000 0.90000 0.00000 -0.00000 -1.57080</pose>
+        <geometry>
+          <box><size>0.42000 0.01600 0.01600</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="brace_lower_121">
+        <pose>-0.02200 -0.34053 0.83000 0.00000 -0.45837 -1.57080</pose>
+        <geometry>
+          <box><size>0.31639 0.01400 0.01400</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="rung_lower_122">
+        <pose>0.00000 -0.39000 0.90000 0.00000 -0.00000 0.00000</pose>
+        <geometry>
+          <box><size>0.04400 0.01600 0.01600</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="rung_lower_123">
+        <pose>0.00000 -0.60000 0.90000 0.00000 -0.00000 0.00000</pose>
+        <geometry>
+          <box><size>0.04400 0.01600 0.01600</size></box>
+        </geometry>
+        <material>
+          <ambient>0.6200 0.6400 0.6600 1</ambient>
+          <diffuse>0.6200 0.6400 0.6600 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="gusset_lower_124">
+        <pose>0.00000 -0.18000 0.90000 0.00000 0.00000 0.00000</pose>
+        <geometry>
+          <box><size>0.05000 0.04000 0.04000</size></box>
+        </geometry>
+        <material>
+          <ambient>0.4600 0.4800 0.5000 1</ambient>
+          <diffuse>0.4600 0.4800 0.5000 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="hook_lower_125">
+        <pose>0.00000 -0.60000 0.88350 0.00000 0.00000 0.00000</pose>
+        <geometry>
+          <box><size>0.03200 0.03200 0.01700</size></box>
+        </geometry>
+        <material>
+          <ambient>0.4600 0.4800 0.5000 1</ambient>
+          <diffuse>0.4600 0.4800 0.5000 1</diffuse>
+          <specular>0.300 0.300 0.300 1</specular>
+        </material>
+      </visual>
+      <visual name="plate_gray_126">
+        <pose>0.23765 0.00000 0.60000 0.00000 -0.13255 0.00000</pose>
+        <geometry>
+          <box><size>0.01000 0.20000 0.20000</size></box>
+        </geometry>
+        <material>
+          <ambient>0.5500 0.5600 0.5800 1</ambient>
+          <diffuse>0.5500 0.5600 0.5800 1</diffuse>
+          <specular>0.200 0.200 0.200 1</specular>
+        </material>
+      </visual>
+      <visual name="plate_blue_127">
+        <pose>0.24291 0.00000 0.60070 0.00000 -0.13255 0.00000</pose>
+        <geometry>
+          <box><size>0.00060 0.20000 0.20000</size></box>
+        </geometry>
+        <material>
+          <ambient>0.0000 0.1200 1.0000 1</ambient>
+          <diffuse>0.0000 0.1200 1.0000 1</diffuse>
+          <specular>0.050 0.050 0.050 1</specular>
+          <emissive>0.0000 0.0180 0.1500 1</emissive>
+        </material>
+      </visual>
+      <collision name="post_005_col">
+        <pose>0.19933 0.19933 0.75500 0.00000 -1.38442 -2.35619</pose>
+        <geometry>
+          <box><size>1.51626 0.02800 0.02800</size></box>
+        </geometry>
+      </collision>
+      <collision name="post_006_col">
+        <pose>-0.19933 0.19933 0.75500 0.00000 -1.38442 -0.78540</pose>
+        <geometry>
+          <box><size>1.51626 0.02800 0.02800</size></box>
+        </geometry>
+      </collision>
+      <collision name="post_007_col">
+        <pose>-0.19933 -0.19933 0.75500 0.00000 -1.38442 0.78540</pose>
+        <geometry>
+          <box><size>1.51626 0.02800 0.02800</size></box>
+        </geometry>
+      </collision>
+      <collision name="post_008_col">
+        <pose>0.19933 -0.19933 0.75500 0.00000 -1.38442 2.35619</pose>
+        <geometry>
+          <box><size>1.51626 0.02800 0.02800</size></box>
+        </geometry>
+      </collision>
+    </link>
+  </model>
+</sdf>

@@ -1,0 +1,9 @@
+# Генерируемое (создаётся setup_simulator.sh / generate_world.py)
+generated/
+ros_ws/
+__pycache__/
+*.pyc
+*.log
+.venv/
+.idea/
+.vscode/

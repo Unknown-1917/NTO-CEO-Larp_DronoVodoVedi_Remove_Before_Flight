@@ -1,0 +1,360 @@
+<?xml version="1.0" ?>
+<sdf version="1.9">
+  <model name="lep_span">
+    <static>true</static>
+    <link name="link">
+      <visual name="wire1_001">
+        <pose>0.18750 0.60000 1.00531 0.00000 1.67541 0.00000</pose>
+        <geometry>
+          <cylinder><radius>0.00800</radius><length>0.37706</length></cylinder>
+        </geometry>
+        <material>
+          <ambient>0.3200 0.3200 0.3400 1</ambient>
+          <diffuse>0.3200 0.3200 0.3400 1</diffuse>
+          <specular>0.150 0.150 0.150 1</specular>
+        </material>
+      </visual>
+      <visual name="wire1_002">
+        <pose>0.56250 0.60000 0.97156 0.00000 1.64566 0.00000</pose>
+        <geometry>
+          <cylinder><radius>0.00800</radius><length>0.37605</length></cylinder>
+        </geometry>
+        <material>
+          <ambient>0.3200 0.3200 0.3400 1</ambient>
+          <diffuse>0.3200 0.3200 0.3400 1</diffuse>
+          <specular>0.150 0.150 0.150 1</specular>
+        </material>
+      </visual>
+      <visual name="wire1_003">
+        <pose>0.93750 0.60000 0.94906 0.00000 1.61577 0.00000</pose>
+        <geometry>
+          <cylinder><radius>0.00800</radius><length>0.37538</length></cylinder>
+        </geometry>
+        <material>
+          <ambient>0.3200 0.3200 0.3400 1</ambient>
+          <diffuse>0.3200 0.3200 0.3400 1</diffuse>
+          <specular>0.150 0.150 0.150 1</specular>
+        </material>
+      </visual>
+      <visual name="wire1_004">
+        <pose>1.31250 0.60000 0.93781 0.00000 1.58580 0.00000</pose>
+        <geometry>
+          <cylinder><radius>0.00800</radius><length>0.37504</length></cylinder>
+        </geometry>
+        <material>
+          <ambient>0.3200 0.3200 0.3400 1</ambient>
+          <diffuse>0.3200 0.3200 0.3400 1</diffuse>
+          <specular>0.150 0.150 0.150 1</specular>
+        </material>
+      </visual>
+      <visual name="wire1_005">
+        <pose>1.68750 0.60000 0.93781 0.00000 1.55580 0.00000</pose>
+        <geometry>
+          <cylinder><radius>0.00800</radius><length>0.37504</length></cylinder>
+        </geometry>
+        <material>
+          <ambient>0.3200 0.3200 0.3400 1</ambient>
+          <diffuse>0.3200 0.3200 0.3400 1</diffuse>
+          <specular>0.150 0.150 0.150 1</specular>
+        </material>
+      </visual>
+      <visual name="wire1_006">
+        <pose>2.06250 0.60000 0.94906 0.00000 1.52583 0.00000</pose>
+        <geometry>
+          <cylinder><radius>0.00800</radius><length>0.37538</length></cylinder>
+        </geometry>
+        <material>
+          <ambient>0.3200 0.3200 0.3400 1</ambient>
+          <diffuse>0.3200 0.3200 0.3400 1</diffuse>
+          <specular>0.150 0.150 0.150 1</specular>
+        </material>
+      </visual>
+      <visual name="wire1_007">
+        <pose>2.43750 0.60000 0.97156 0.00000 1.49594 0.00000</pose>
+        <geometry>
+          <cylinder><radius>0.00800</radius><length>0.37605</length></cylinder>
+        </geometry>
+        <material>
+          <ambient>0.3200 0.3200 0.3400 1</ambient>
+          <diffuse>0.3200 0.3200 0.3400 1</diffuse>
+          <specular>0.150 0.150 0.150 1</specular>
+        </material>
+      </visual>
+      <visual name="wire1_008">
+        <pose>2.81250 0.60000 1.00531 0.00000 1.46618 0.00000</pose>
+        <geometry>
+          <cylinder><radius>0.00800</radius><length>0.37706</length></cylinder>
+        </geometry>
+        <material>
+          <ambient>0.3200 0.3200 0.3400 1</ambient>
+          <diffuse>0.3200 0.3200 0.3400 1</diffuse>
+          <specular>0.150 0.150 0.150 1</specular>
+        </material>
+      </visual>
+      <visual name="wire2_009">
+        <pose>0.18750 -0.60000 1.00531 0.00000 1.67541 0.00000</pose>
+        <geometry>
+          <cylinder><radius>0.00800</radius><length>0.37706</length></cylinder>
+        </geometry>
+        <material>
+          <ambient>0.3200 0.3200 0.3400 1</ambient>
+          <diffuse>0.3200 0.3200 0.3400 1</diffuse>
+          <specular>0.150 0.150 0.150 1</specular>
+        </material>
+      </visual>
+      <visual name="wire2_010">
+        <pose>0.56250 -0.60000 0.97156 0.00000 1.64566 0.00000</pose>
+        <geometry>
+          <cylinder><radius>0.00800</radius><length>0.37605</length></cylinder>
+        </geometry>
+        <material>
+          <ambient>0.3200 0.3200 0.3400 1</ambient>
+          <diffuse>0.3200 0.3200 0.3400 1</diffuse>
+          <specular>0.150 0.150 0.150 1</specular>
+        </material>
+      </visual>
+      <visual name="wire2_011">
+        <pose>0.93750 -0.60000 0.94906 0.00000 1.61577 0.00000</pose>
+        <geometry>
+          <cylinder><radius>0.00800</radius><length>0.37538</length></cylinder>
+        </geometry>
+        <material>
+          <ambient>0.3200 0.3200 0.3400 1</ambient>
+          <diffuse>0.3200 0.3200 0.3400 1</diffuse>
+          <specular>0.150 0.150 0.150 1</specular>
+        </material>
+      </visual>
+      <visual name="wire2_012">
+        <pose>1.31250 -0.60000 0.93781 0.00000 1.58580 0.00000</pose>
+        <geometry>
+          <cylinder><radius>0.00800</radius><length>0.37504</length></cylinder>
+        </geometry>
+        <material>
+          <ambient>0.3200 0.3200 0.3400 1</ambient>
+          <diffuse>0.3200 0.3200 0.3400 1</diffuse>
+          <specular>0.150 0.150 0.150 1</specular>
+        </material>
+      </visual>
+      <visual name="wire2_013">
+        <pose>1.68750 -0.60000 0.93781 0.00000 1.55580 0.00000</pose>
+        <geometry>
+          <cylinder><radius>0.00800</radius><length>0.37504</length></cylinder>
+        </geometry>
+        <material>
+          <ambient>0.3200 0.3200 0.3400 1</ambient>
+          <diffuse>0.3200 0.3200 0.3400 1</diffuse>
+          <specular>0.150 0.150 0.150 1</specular>
+        </material>
+      </visual>
+      <visual name="wire2_014">
+        <pose>2.06250 -0.60000 0.94906 0.00000 1.52583 0.00000</pose>
+        <geometry>
+          <cylinder><radius>0.00800</radius><length>0.37538</length></cylinder>
+        </geometry>
+        <material>
+          <ambient>0.3200 0.3200 0.3400 1</ambient>
+          <diffuse>0.3200 0.3200 0.3400 1</diffuse>
+          <specular>0.150 0.150 0.150 1</specular>
+        </material>
+      </visual>
+      <visual name="wire2_015">
+        <pose>2.43750 -0.60000 0.97156 0.00000 1.49594 0.00000</pose>
+        <geometry>
+          <cylinder><radius>0.00800</radius><length>0.37605</length></cylinder>
+        </geometry>
+        <material>
+          <ambient>0.3200 0.3200 0.3400 1</ambient>
+          <diffuse>0.3200 0.3200 0.3400 1</diffuse>
+          <specular>0.150 0.150 0.150 1</specular>
+        </material>
+      </visual>
+      <visual name="wire2_016">
+        <pose>2.81250 -0.60000 1.00531 0.00000 1.46618 0.00000</pose>
+        <geometry>
+          <cylinder><radius>0.00800</radius><length>0.37706</length></cylinder>
+        </geometry>
+        <material>
+          <ambient>0.3200 0.3200 0.3400 1</ambient>
+          <diffuse>0.3200 0.3200 0.3400 1</diffuse>
+          <specular>0.150 0.150 0.150 1</specular>
+        </material>
+      </visual>
+      <visual name="wire3_017">
+        <pose>0.18750 -0.60000 0.70531 0.00000 1.67541 0.00000</pose>
+        <geometry>
+          <cylinder><radius>0.00800</radius><length>0.37706</length></cylinder>
+        </geometry>
+        <material>
+          <ambient>0.3200 0.3200 0.3400 1</ambient>
+          <diffuse>0.3200 0.3200 0.3400 1</diffuse>
+          <specular>0.150 0.150 0.150 1</specular>
+        </material>
+      </visual>
+      <visual name="wire3_018">
+        <pose>0.56250 -0.60000 0.67156 0.00000 1.64566 0.00000</pose>
+        <geometry>
+          <cylinder><radius>0.00800</radius><length>0.37605</length></cylinder>
+        </geometry>
+        <material>
+          <ambient>0.3200 0.3200 0.3400 1</ambient>
+          <diffuse>0.3200 0.3200 0.3400 1</diffuse>
+          <specular>0.150 0.150 0.150 1</specular>
+        </material>
+      </visual>
+      <visual name="wire3_019">
+        <pose>0.93750 -0.60000 0.64906 0.00000 1.61577 0.00000</pose>
+        <geometry>
+          <cylinder><radius>0.00800</radius><length>0.37538</length></cylinder>
+        </geometry>
+        <material>
+          <ambient>0.3200 0.3200 0.3400 1</ambient>
+          <diffuse>0.3200 0.3200 0.3400 1</diffuse>
+          <specular>0.150 0.150 0.150 1</specular>
+        </material>
+      </visual>
+      <visual name="wire3_020">
+        <pose>1.31250 -0.60000 0.63781 0.00000 1.58580 0.00000</pose>
+        <geometry>
+          <cylinder><radius>0.00800</radius><length>0.37504</length></cylinder>
+        </geometry>
+        <material>
+          <ambient>0.3200 0.3200 0.3400 1</ambient>
+          <diffuse>0.3200 0.3200 0.3400 1</diffuse>
+          <specular>0.150 0.150 0.150 1</specular>
+        </material>
+      </visual>
+      <visual name="wire3_021">
+        <pose>1.68750 -0.60000 0.63781 0.00000 1.55580 0.00000</pose>
+        <geometry>
+          <cylinder><radius>0.00800</radius><length>0.37504</length></cylinder>
+        </geometry>
+        <material>
+          <ambient>0.3200 0.3200 0.3400 1</ambient>
+          <diffuse>0.3200 0.3200 0.3400 1</diffuse>
+          <specular>0.150 0.150 0.150 1</specular>
+        </material>
+      </visual>
+      <visual name="wire3_022">
+        <pose>2.06250 -0.60000 0.64906 0.00000 1.52583 0.00000</pose>
+        <geometry>
+          <cylinder><radius>0.00800</radius><length>0.37538</length></cylinder>
+        </geometry>
+        <material>
+          <ambient>0.3200 0.3200 0.3400 1</ambient>
+          <diffuse>0.3200 0.3200 0.3400 1</diffuse>
+          <specular>0.150 0.150 0.150 1</specular>
+        </material>
+      </visual>
+      <visual name="wire3_023">
+        <pose>2.43750 -0.60000 0.67156 0.00000 1.49594 0.00000</pose>
+        <geometry>
+          <cylinder><radius>0.00800</radius><length>0.37605</length></cylinder>
+        </geometry>
+        <material>
+          <ambient>0.3200 0.3200 0.3400 1</ambient>
+          <diffuse>0.3200 0.3200 0.3400 1</diffuse>
+          <specular>0.150 0.150 0.150 1</specular>
+        </material>
+      </visual>
+      <visual name="wire3_024">
+        <pose>2.81250 -0.60000 0.70531 0.00000 1.46618 0.00000</pose>
+        <geometry>
+          <cylinder><radius>0.00800</radius><length>0.37706</length></cylinder>
+        </geometry>
+        <material>
+          <ambient>0.3200 0.3200 0.3400 1</ambient>
+          <diffuse>0.3200 0.3200 0.3400 1</diffuse>
+          <specular>0.150 0.150 0.150 1</specular>
+        </material>
+      </visual>
+      <visual name="wire4_025">
+        <pose>0.18750 0.60000 0.70531 0.00000 1.67541 0.00000</pose>
+        <geometry>
+          <cylinder><radius>0.00800</radius><length>0.37706</length></cylinder>
+        </geometry>
+        <material>
+          <ambient>0.3200 0.3200 0.3400 1</ambient>
+          <diffuse>0.3200 0.3200 0.3400 1</diffuse>
+          <specular>0.150 0.150 0.150 1</specular>
+        </material>
+      </visual>
+      <visual name="wire4_026">
+        <pose>0.56250 0.60000 0.67156 0.00000 1.64566 0.00000</pose>
+        <geometry>
+          <cylinder><radius>0.00800</radius><length>0.37605</length></cylinder>
+        </geometry>
+        <material>
+          <ambient>0.3200 0.3200 0.3400 1</ambient>
+          <diffuse>0.3200 0.3200 0.3400 1</diffuse>
+          <specular>0.150 0.150 0.150 1</specular>
+        </material>
+      </visual>
+      <visual name="wire4_027">
+        <pose>0.93750 0.60000 0.64906 0.00000 1.61577 0.00000</pose>
+        <geometry>
+          <cylinder><radius>0.00800</radius><length>0.37538</length></cylinder>
+        </geometry>
+        <material>
+          <ambient>0.3200 0.3200 0.3400 1</ambient>
+          <diffuse>0.3200 0.3200 0.3400 1</diffuse>
+          <specular>0.150 0.150 0.150 1</specular>
+        </material>
+      </visual>
+      <visual name="wire4_028">
+        <pose>1.31250 0.60000 0.63781 0.00000 1.58580 0.00000</pose>
+        <geometry>
+          <cylinder><radius>0.00800</radius><length>0.37504</length></cylinder>
+        </geometry>
+        <material>
+          <ambient>0.3200 0.3200 0.3400 1</ambient>
+          <diffuse>0.3200 0.3200 0.3400 1</diffuse>
+          <specular>0.150 0.150 0.150 1</specular>
+        </material>
+      </visual>
+      <visual name="wire4_029">
+        <pose>1.68750 0.60000 0.63781 0.00000 1.55580 0.00000</pose>
+        <geometry>
+          <cylinder><radius>0.00800</radius><length>0.37504</length></cylinder>
+        </geometry>
+        <material>
+          <ambient>0.3200 0.3200 0.3400 1</ambient>
+          <diffuse>0.3200 0.3200 0.3400 1</diffuse>
+          <specular>0.150 0.150 0.150 1</specular>
+        </material>
+      </visual>
+      <visual name="wire4_030">
+        <pose>2.06250 0.60000 0.64906 0.00000 1.52583 0.00000</pose>
+        <geometry>
+          <cylinder><radius>0.00800</radius><length>0.37538</length></cylinder>
+        </geometry>
+        <material>
+          <ambient>0.3200 0.3200 0.3400 1</ambient>
+          <diffuse>0.3200 0.3200 0.3400 1</diffuse>
+          <specular>0.150 0.150 0.150 1</specular>
+        </material>
+      </visual>
+      <visual name="wire4_031">
+        <pose>2.43750 0.60000 0.67156 0.00000 1.49594 0.00000</pose>
+        <geometry>
+          <cylinder><radius>0.00800</radius><length>0.37605</length></cylinder>
+        </geometry>
+        <material>
+          <ambient>0.3200 0.3200 0.3400 1</ambient>
+          <diffuse>0.3200 0.3200 0.3400 1</diffuse>
+          <specular>0.150 0.150 0.150 1</specular>
+        </material>
+      </visual>
+      <visual name="wire4_032">
+        <pose>2.81250 0.60000 0.70531 0.00000 1.46618 0.00000</pose>
+        <geometry>
+          <cylinder><radius>0.00800</radius><length>0.37706</length></cylinder>
+        </geometry>
+        <material>
+          <ambient>0.3200 0.3200 0.3400 1</ambient>
+          <diffuse>0.3200 0.3200 0.3400 1</diffuse>
+          <specular>0.150 0.150 0.150 1</specular>
+        </material>
+      </visual>
+    </link>
+  </model>
+</sdf>
