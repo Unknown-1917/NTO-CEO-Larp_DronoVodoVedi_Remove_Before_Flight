@@ -55,7 +55,7 @@ _mod("std_srvs.srv", Trigger=_Any)
 _mod("tf2_ros", Buffer=_Any, TransformListener=_Any)
 _mod("clover2", Clover2=_Any)
 _mod("clover2_fcu_bridge", NavigationCanceledError=Exception, NavigationError=Exception,
-     NavigationTimeoutError=TimeoutError)
+     NavigationTimeoutError=TimeoutError, NavigationAbortedError=Exception)
 
 
 class _Msg:

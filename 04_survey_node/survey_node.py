@@ -39,7 +39,12 @@ from std_srvs.srv import Trigger  # noqa: E402
 import tf2_ros  # noqa: E402
 
 from clover2 import Clover2  # noqa: E402
-from clover2_fcu_bridge import NavigationCanceledError, NavigationError, NavigationTimeoutError  # noqa: E402
+from clover2_fcu_bridge import (  # noqa: E402
+    NavigationAbortedError,
+    NavigationCanceledError,
+    NavigationError,
+    NavigationTimeoutError,
+)
 
 from lep_msgs.msg import Insulator, InsulatorArray  # noqa: E402
 
@@ -49,6 +54,11 @@ try:
 except Exception:  # pragma: no cover
     State = None
     CommandLong = None
+
+try:
+    from geometry_msgs.msg import PoseStamped  # noqa: E402
+except Exception:  # pragma: no cover
+    PoseStamped = None
 
 NAN = float("nan")
 
@@ -155,9 +165,12 @@ class SurveyNode:
         if CommandLong is not None:
             self._force_cli = self.drone.create_client(CommandLong, "/mavros/cmd/command")
         self._fcu_state = None
+        self._local_pose = None
         self._fcu_wait_enabled = State is not None
         if State is not None:
             self.drone.create_subscription(State, "/mavros/state", self._on_fcu_state, 10)
+        if PoseStamped is not None:
+            self.drone.create_subscription(PoseStamped, "/mavros/local_position/pose", self._on_local_pose, 10)
 
         self.state = "idle"
         self.message = "Ожидание команды «Старт»"
@@ -359,6 +372,9 @@ class SurveyNode:
     def _on_fcu_state(self, msg):
         self._fcu_state = msg
 
+    def _on_local_pose(self, msg):
+        self._local_pose = msg
+
     def _wait_fcu(self, timeout=60.0):
         if not getattr(self, "_fcu_wait_enabled", False):
             return
@@ -366,10 +382,20 @@ class SurveyNode:
         while time.monotonic() - t0 < timeout:
             self._check()
             s = getattr(self, "_fcu_state", None)
-            if s is not None and s.connected and not s.armed:
+            if s is None or not s.connected or s.armed:
+                time.sleep(0.2)
+                continue
+            # PX4 готов к OFFBOARD только после готовой локальной оценки и STANDBY/ACTIVE.
+            status_ok = getattr(s, "system_status", 0) >= 3
+            pose = getattr(self, "_local_pose", None)
+            pose_ok = pose is not None and all(
+                math.isfinite(v) for v in (pose.pose.position.x, pose.pose.position.y, pose.pose.position.z)
+            )
+            if status_ok and pose_ok:
+                time.sleep(1.5)
                 return
             time.sleep(0.2)
-        raise MissionAbort("error", "FCU не готов: нет /mavros/state или дрон уже в полёте")
+        raise MissionAbort("error", "FCU не готов: нет локальной позиции или дрон уже в полёте")
 
     def _wait_pose(self, timeout=90.0):
         t0 = time.monotonic()
@@ -488,7 +514,13 @@ class SurveyNode:
         self._set("takeoff", "Ожидание FCU")
         self._wait_fcu()
         self._set("takeoff", "Взлёт для инициализации локализации")
-        self._nav(0.0, 0.0, a.takeoff_rel, frame="base_link", speed=0.6)
+        try:
+            self._nav(0.0, 0.0, a.takeoff_rel, frame="base_link", speed=0.6)
+        except NavigationAbortedError:
+            self.log.warn("первая попытка взлёта прервана, повтор после паузы")
+            time.sleep(3.0)
+            self._wait_fcu()
+            self._nav(0.0, 0.0, a.takeoff_rel, frame="base_link", speed=0.6)
         p0 = self._wait_pose()
         self.start_xy = (p0.x, p0.y)
         self._nav(p0.x, p0.y, a.z_scan, yaw=0.0, speed=0.8)
