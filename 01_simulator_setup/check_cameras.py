@@ -75,6 +75,7 @@ def main():
                 import importlib.util
                 spec = importlib.util.spec_from_file_location("lp", Path(__file__).resolve().parents[1] / "04_survey_node" / "lep_perception.py")
                 lp = importlib.util.module_from_spec(spec)
+                sys.modules["lp"] = lp
                 spec.loader.exec_module(lp)
                 n = len(lp.detect_marker_quads(bgr))
                 line(n > 0, f"ArUco-маркеров в кадре нижней камеры: {n}")
