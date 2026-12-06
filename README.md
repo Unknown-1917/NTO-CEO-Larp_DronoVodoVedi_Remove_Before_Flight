@@ -61,36 +61,34 @@ python3 03_world_generation/generate_world.py --seed 42
 ```
 
 Запустить симулятор:
-
 ```bash
+cd ~/lep_nto
+source env.sh
 ros2 launch ~/lep_nto/01_simulator_setup/launch/lep_sim.launch.py
 ```
-
-Через 30-60 секунд PX4 и локализация будут готовы. Окно Gazebo само следует за
-дроном; отключить это можно параметром `follow_drone:=false`.
-
+@@ -72,13 +74,19 @@
 Проверить камеры:
-
 ```bash
-python3 ~/lep_nto/01_simulator_setup/check_cameras.py
+cd ~/lep_nto
+source env.sh
+python3 01_simulator_setup/check_cameras.py
 ```
-
+В выводе должны быть обе камеры, их `camera_info`, TF и найденные ArUco-маркеры.
 Запустить ноду обследования:
-
 ```bash
-python3 ~/lep_nto/04_survey_node/survey_node.py
+cd ~/lep_nto
+source env.sh
+python3 04_survey_node/survey_node.py
 ```
-
 Она ждёт команду старта. Чтобы начать сразу, добавьте `--autostart`.
-
+@@ -86,7 +94,9 @@
 Запустить веб-панель:
-
 ```bash
-python3 ~/lep_nto/05_web_app/server.py
+cd ~/lep_nto
+source env.sh
+python3 05_web_app/server.py
 ```
-
 Панель открывается на `http://localhost:8080`. Без ROS её можно посмотреть так:
-
 ```bash
 python3 ~/lep_nto/05_web_app/server.py --demo
 ```
