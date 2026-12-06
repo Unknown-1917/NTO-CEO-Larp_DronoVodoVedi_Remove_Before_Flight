@@ -155,7 +155,7 @@ class SurveyNode:
         self.markers_xy = load_map_markers(Path(args.map))
         self.arena = load_arena()
         self.detect_black_top = True
-        self.use_plate_scan = True
+        self.use_plate_scan = False
         xs = [m[0] for m in self.markers_xy]
         ys = [m[1] for m in self.markers_xy]
         self.region = (min(xs) + 0.5, max(xs) - 0.5, min(ys) + 0.5, max(ys) - 0.5)
@@ -566,11 +566,15 @@ class SurveyNode:
         expected = a.towers
         if getattr(self, "use_plate_scan", False):
             self._scan_plates(expected)
+            self._inspect_pending()
         else:
-            # Старый обзор сверху (используется офлайн-тестами).
-            self._scan_pass()
-            self._finalize_hypotheses(expected)
-        self._inspect_pending()
+            # Зигзаговый обзор сверху; второй проход только если опор не хватило.
+            for _ in range(len(self._passes())):
+                self._scan_pass()
+                self._finalize_hypotheses(expected)
+                self._inspect_pending()
+                if len([r for r in self.records if r.face_confirmed]) >= expected:
+                    break
         confirmed = [r for r in self.records if r.face_confirmed]
         self.log.info(f"подтверждено опор: {len(confirmed)}/{expected}")
 
@@ -585,7 +589,7 @@ class SurveyNode:
     # обзор сверху
     def _passes(self):
         a = self.a
-        return [(a.z_scan, a.spacing, False)]
+        return [(a.z_scan, a.spacing, False), (a.z_scan - 1.0, a.spacing * 0.8, True)]
 
     def _scan_plates(self, expected: int):
         """Один проход по карте: ищем синие таблички передней камерой."""
@@ -788,6 +792,9 @@ class SurveyNode:
             self._vote(rec, bgr, cam)
         self._publish_insulators()
 
+        # первая оценка цветов
+        first = {n: (rec.decided(n) or (None, 0.0))[0] for n in TS.INSULATOR_NUMBERS}
+
         # дополнительные кадры с лицевой стороны для надёжности
         for _ in range(2):
             self._check()
@@ -799,13 +806,17 @@ class SurveyNode:
             time.sleep(0.25)
         self._publish_insulators()
 
-        # Если цвет не определён или определён неуверенно - облетаем опору по кругу.
+        second = {n: (rec.decided(n) or (None, 0.0))[0] for n in TS.INSULATOR_NUMBERS}
+        agree = sum(1 for n in TS.INSULATOR_NUMBERS if first[n] is not None and first[n] == second[n])
+        self.log.info(f"опора #{rec.tower_id}: двойная проверка совпала {agree}/4")
+
+        # Если цвет не определён, расходятся данные или уверенность низкая - облёт.
         def uncertain(n):
             d = rec.decided(n)
             return d is None or d[1] < 0.55
 
-        if any(uncertain(n) for n in TS.INSULATOR_NUMBERS):
-            self.log.warn(f"опора #{rec.tower_id}: цвета не уверены, облёт по кругу")
+        if agree < 4 or any(uncertain(n) for n in TS.INSULATOR_NUMBERS):
+            self.log.warn(f"опора #{rec.tower_id}: нужен дополнительный облёт")
             self._orbit_tower(rec)
 
         desc = ", ".join(f"{n}:{(rec.decided(n) or ('?', 0))[0]}" for n in TS.INSULATOR_NUMBERS)
