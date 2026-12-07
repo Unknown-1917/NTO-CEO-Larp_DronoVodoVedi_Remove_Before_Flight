@@ -59,3 +59,5 @@ python3 03_world_generation/generate_world.py
 python3 04_survey_node/tests/test_perception.py --seeds 20
 python3 04_survey_node/tests/test_mission_sim.py --seeds 5
 ```
+## Ссылка на видео
+https://drive.google.com/file/d/1jE2PvnstS7yptMg4VlhtdOsQkGNCrTl2/view?usp=sharing
