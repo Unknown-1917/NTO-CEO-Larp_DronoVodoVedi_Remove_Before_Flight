@@ -1,6 +1,3 @@
-#!/usr/bin/env python3
-"""Веб-панель миссии. Без ROS запускается с флагом --demo."""
-
 from __future__ import annotations
 
 import argparse
@@ -16,13 +13,12 @@ from urllib.parse import urlparse
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
-from lep_common import GENERATED_DIR  # noqa: E402
+from lep_common import GENERATED_DIR
 
 STATIC = HERE / "static"
 MIME = {".html": "text/html; charset=utf-8", ".js": "application/javascript; charset=utf-8",
         ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8",
         ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon"}
-
 
 class Shared:
     def __init__(self):
@@ -49,11 +45,8 @@ class Shared:
                 "last_cmd": self.last_cmd,
             }
 
-
 SHARED = Shared()
 
-
-# ROS
 class RosBridge:
     def __init__(self):
         import rclpy
@@ -86,14 +79,14 @@ class RosBridge:
     def _on_status(self, msg):
         try:
             st = json.loads(msg.data)
-        except Exception:  # noqa: BLE001
+        except Exception:
             return
         with SHARED.lock:
             SHARED.status = st
             SHARED.status_time = time.time()
             el = float(st.get("elapsed", 0.0))
             if st.get("running") and el + 0.5 < getattr(self, "_last_elapsed", 0.0):
-                SHARED.trail = []          # началась новая миссия
+                SHARED.trail = []
             self._last_elapsed = el
             d = st.get("drone")
             if d and st.get("running"):
@@ -113,10 +106,7 @@ class RosBridge:
         r = fut.result()
         return bool(r.success), r.message
 
-
-# Демо-режим (без ROS)
 class Demo:
-    """Имитация миссии по эталону мира - только для проверки интерфейса."""
 
     def __init__(self):
         self.t0 = None
@@ -220,8 +210,6 @@ class Demo:
         finally:
             self.running = False
 
-
-# HTTP
 def load_world_payload():
     out = {"world": None, "markers": [], "arena": None, "world_mtime": 0}
     wd = GENERATED_DIR / "world_description.json"
@@ -236,11 +224,10 @@ def load_world_payload():
         out["marker_size"] = data.get("default_size", 0.36)
     return out
 
-
 class Handler(BaseHTTPRequestHandler):
     backend = None
 
-    def log_message(self, fmt, *args):  # тише в консоли
+    def log_message(self, fmt, *args):
         pass
 
     def _send(self, code, body: bytes, ctype="application/json; charset=utf-8"):
@@ -273,7 +260,6 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, json.dumps({"ok": ok, "message": msg}, ensure_ascii=False).encode("utf-8"))
         self._send(404, b"{}")
 
-
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--host", default="0.0.0.0")
@@ -294,7 +280,6 @@ def main():
         srv.serve_forever()
     except KeyboardInterrupt:
         pass
-
 
 if __name__ == "__main__":
     main()

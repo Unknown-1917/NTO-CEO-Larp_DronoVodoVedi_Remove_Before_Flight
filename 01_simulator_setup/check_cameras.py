@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from lep_common import GENERATED_DIR  
+from lep_common import GENERATED_DIR
 
 import cv2
 import rclpy
@@ -24,7 +24,6 @@ def quat_to_R(q):
         [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
         [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)],
     ])
-
 
 def main():
     ap = argparse.ArgumentParser()
@@ -105,7 +104,6 @@ def main():
     print("ИТОГ:", "всё хорошо" if bad == 0 else f"проблем: {bad}")
     rclpy.shutdown()
     return 1 if bad else 0
-
 
 if __name__ == "__main__":
     sys.exit(main())

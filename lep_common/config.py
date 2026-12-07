@@ -1,5 +1,3 @@
-"""Загрузка конфигурации арены и вспомогательные функции."""
-
 from __future__ import annotations
 
 import math
@@ -9,7 +7,6 @@ from pathlib import Path
 import yaml
 
 from . import ARENA_CONFIG
-
 
 @dataclass
 class Zone:
@@ -23,7 +20,6 @@ class Zone:
             self.x_min + margin <= x <= self.x_max - margin
             and self.y_min + margin <= y <= self.y_max - margin
         )
-
 
 @dataclass
 class Arena:
@@ -43,7 +39,6 @@ class Arena:
     start: tuple = (0.0, 0.0)
     lep_zone: Zone = field(default_factory=lambda: Zone(1.5, 11.5, -4.0, 4.0))
 
-    # сетка маркеров
     @property
     def nx(self) -> int:
         return int(round((self.x_max - self.x_min) / self.marker_spacing)) + 1
@@ -53,7 +48,6 @@ class Arena:
         return int(round((self.y_max - self.y_min) / self.marker_spacing)) + 1
 
     def markers(self):
-        """Список маркеров [{'id','x','y'}] - порядок: по строкам (Y), затем по X."""
         out = []
         mid = self.first_marker_id
         for iy in range(self.ny):
@@ -70,12 +64,10 @@ class Arena:
 
     @property
     def white_size(self) -> float:
-        """Сторона белой подложки маркера (с полем), м."""
         cells = 6 + 2 * self.margin_cells
         return self.marker_size * cells / 6.0
 
     def nearest_marker_cheb(self, x: float, y: float) -> float:
-        """Чебышёвское расстояние до центра ближайшего маркера сетки."""
         gx = self.x_min + round((x - self.x_min) / self.marker_spacing) * self.marker_spacing
         gy = self.y_min + round((y - self.y_min) / self.marker_spacing) * self.marker_spacing
         gx = min(max(gx, self.x_min), self.x_max)
@@ -88,7 +80,6 @@ class Arena:
             self.x_min - half + margin <= x <= self.x_max + half - margin
             and self.y_min - half + margin <= y <= self.y_max + half - margin
         )
-
 
 def load_arena(path: Path | str | None = None) -> Arena:
     path = Path(path) if path else ARENA_CONFIG
@@ -108,7 +99,6 @@ def load_arena(path: Path | str | None = None) -> Arena:
     if start_raw:
         arena.start = (float(start_raw["x"]), float(start_raw["y"]))
     return arena
-
 
 def angle_wrap(a: float) -> float:
     while a > math.pi:

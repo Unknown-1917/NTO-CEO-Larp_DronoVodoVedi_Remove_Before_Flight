@@ -1,6 +1,3 @@
-#!/usr/bin/env python3
-"""Генерация случайного расположения опор и файлов мира."""
-
 from __future__ import annotations
 
 import argparse
@@ -14,18 +11,15 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from lep_common import ARENA_CONFIG, GENERATED_DIR, sdf  # noqa: E402
-from lep_common import tower_spec as TS  # noqa: E402
-from lep_common.config import load_arena  # noqa: E402
+from lep_common import ARENA_CONFIG, GENERATED_DIR, sdf
+from lep_common import tower_spec as TS
+from lep_common.config import load_arena
 
-LINE_LENGTH_RANGE = (5.0, 10.0)      # первая-последняя опора, м (по условию)
-MIN_ADJACENT_SPEC = 1.0              # требование условия, м
-START_CLEARANCE = 2.5                # минимальное расстояние от точки взлёта до опоры, м
+LINE_LENGTH_RANGE = (5.0, 10.0)
+MIN_ADJACENT_SPEC = 1.0
+START_CLEARANCE = 2.5
 
-
-# Размещение
 def footprint_points(cx, cy, yaw):
-    """Характерные точки габарита опоры (мировые XY): основание + концы траверс."""
     local = [(0.35, 0.35), (0.35, -0.35), (-0.35, 0.35), (-0.35, -0.35),
              (0.0, TS.ARM_TIP + 0.07), (0.0, -TS.ARM_TIP - 0.07)]
     pts = []
@@ -33,7 +27,6 @@ def footprint_points(cx, cy, yaw):
         x, y, _ = TS.tower_to_world(cx, cy, yaw, (lx, ly, 0.0))
         pts.append((x, y))
     return pts
-
 
 def try_layout(rng, arena, min_gap, face_mode, marker_clearance, start_clearance):
     zone = arena.lep_zone
@@ -49,7 +42,6 @@ def try_layout(rng, arena, min_gap, face_mode, marker_clearance, start_clearance
     if not all(zone.contains(x, y) for x, y in centers):
         return None
 
-    # порядок: опора №1 - ближайшая к точке взлёта
     sx, sy = arena.start
     if math.hypot(centers[-1][0] - sx, centers[-1][1] - sy) < math.hypot(centers[0][0] - sx, centers[0][1] - sy):
         centers.reverse()
@@ -57,7 +49,6 @@ def try_layout(rng, arena, min_gap, face_mode, marker_clearance, start_clearance
     if any(math.hypot(x - sx, y - sy) < start_clearance for x, y in centers):
         return None
 
-    # лицевые стороны: нормаль +/-u (траверсы поперёк линии, провода вдоль неё)
     if face_mode == "aligned":
         s = rng.choice((-1, 1))
         signs = [s, s, s]
@@ -78,9 +69,7 @@ def try_layout(rng, arena, min_gap, face_mode, marker_clearance, start_clearance
     return {"centers": centers, "signs": signs, "yaws": yaws, "u": (ux, uy),
             "total": total, "theta": theta}
 
-
 def assign_colors(rng):
-    """12 цветов; гарантированно присутствуют все три."""
     slots = [(t, n) for t in range(3) for n in TS.INSULATOR_NUMBERS]
     colors = {slot: rng.choice(TS.COLOR_NAMES) for slot in slots}
     forced = rng.sample(slots, 3)
@@ -88,8 +77,6 @@ def assign_colors(rng):
         colors[slot] = color
     return colors
 
-
-# Сборка описания и SDF
 def build_description(layout, colors, arena, seed):
     towers = []
     for k, ((cx, cy), yaw, sign) in enumerate(zip(layout["centers"], layout["yaws"], layout["signs"]), start=1):
@@ -156,7 +143,6 @@ def build_description(layout, colors, arena, seed):
         "spans": spans,
     }
 
-
 def build_world_sdf(desc, markers_part: str) -> str:
     body = [markers_part.rstrip("\n"), ""]
     body.append("    <!-- ===== Опоры ЛЭП: +X модели = лицевая сторона (синяя табличка) ===== -->")
@@ -180,8 +166,6 @@ def build_world_sdf(desc, markers_part: str) -> str:
     )
     return sdf.world_xml("\n".join(body), comment=comment)
 
-
-# Проверка требований к генерации
 def validate(desc, arena, min_gap) -> list:
     errs = []
     t = desc["towers"]
@@ -212,7 +196,6 @@ def validate(desc, arena, min_gap) -> list:
                 if not arena.inside_map(p[0], p[1]):
                     errs.append("провод выходит за карту маркеров")
     return errs
-
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -253,13 +236,12 @@ def main() -> int:
         print("ОШИБКИ валидации:", *errors, sep="\n - ", file=sys.stderr)
         return 3
 
-    # маркеры: если ещё не сгенерированы - генерируем здесь же
     part = out / "aruco_markers.sdf.part"
     map_file = out / "aruco_map.yaml"
     if not part.exists() or not map_file.exists():
         print("[world] маркеры/карта не найдены - генерирую (01_simulator_setup/generate_aruco_map.py)")
         sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "01_simulator_setup"))
-        import generate_aruco_map  # noqa: E402
+        import generate_aruco_map
 
         generate_aruco_map.build_assets(arena, out)
     world_xml = build_world_sdf(desc, part.read_text(encoding="utf-8"))
@@ -278,7 +260,6 @@ def main() -> int:
     print(f"[world] мир        : {out / 'lep_world.sdf'}")
     print(f"[world] эталон     : {out / 'world_description.json'}")
     return 0
-
 
 if __name__ == "__main__":
     sys.exit(main())

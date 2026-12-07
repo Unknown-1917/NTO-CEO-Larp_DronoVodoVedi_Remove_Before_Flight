@@ -13,7 +13,6 @@ from lep_common.config import load_arena
 
 TEXTURE_URI = "model://aruco_markers/m_{id}.png"
 
-
 def build_assets(arena, out_dir: Path = GENERATED_DIR) -> dict:
     out_dir.mkdir(parents=True, exist_ok=True)
     tex_dir = out_dir / "models" / "aruco_markers"
@@ -43,7 +42,6 @@ def build_assets(arena, out_dir: Path = GENERATED_DIR) -> dict:
     part_path.write_text("\n".join(parts) + "\n", encoding="utf-8")
     return {"map": map_path, "sdf_part": part_path, "textures": tex_dir}
 
-
 def verify_consistency(arena, paths: dict) -> list:
     errors = []
     map_text = paths["map"].read_text(encoding="utf-8")
@@ -71,7 +69,6 @@ def verify_consistency(arena, paths: dict) -> list:
     if abs(size_in_map - arena.marker_size) > 1e-6:
         errors.append("размер маркера в карте не совпадает с arena.yaml")
     return errors
-
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -105,7 +102,6 @@ def main() -> int:
         return 1
     print("[arena] проверка: id/координаты/размеры в карте и мире совпадают, текстуры распознаются OK")
     return 0
-
 
 if __name__ == "__main__":
     sys.exit(main())

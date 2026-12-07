@@ -1,6 +1,3 @@
-#!/usr/bin/env python3
-"""Нода облёта ЛЭП. Запуск: python3 survey_node.py [--autostart]."""
-
 from __future__ import annotations
 
 import argparse
@@ -21,62 +18,58 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 sys.path.insert(0, str(HERE))
 
-from lep_common import GENERATED_DIR  # noqa: E402
-from lep_common import tower_spec as TS  # noqa: E402
-from lep_common.config import load_arena  # noqa: E402
-import lep_logic as LG  # noqa: E402
-import lep_perception as LP  # noqa: E402
+from lep_common import GENERATED_DIR
+from lep_common import tower_spec as TS
+from lep_common.config import load_arena
+import lep_logic as LG
+import lep_perception as LP
 
-import rclpy  # noqa: E402
-from rclpy.duration import Duration  # noqa: E402
-from rclpy.qos import QoSProfile, QoSReliabilityPolicy, QoSDurabilityPolicy  # noqa: E402
-from rclpy.time import Time  # noqa: E402
-from builtin_interfaces.msg import Time as TimeMsg  # noqa: E402
-from cv_bridge import CvBridge  # noqa: E402
-from sensor_msgs.msg import CameraInfo, Image  # noqa: E402
-from std_msgs.msg import String  # noqa: E402
-from std_srvs.srv import Trigger  # noqa: E402
-import tf2_ros  # noqa: E402
+import rclpy
+from rclpy.duration import Duration
+from rclpy.qos import QoSProfile, QoSReliabilityPolicy, QoSDurabilityPolicy
+from rclpy.time import Time
+from builtin_interfaces.msg import Time as TimeMsg
+from cv_bridge import CvBridge
+from sensor_msgs.msg import CameraInfo, Image
+from std_msgs.msg import String
+from std_srvs.srv import Trigger
+import tf2_ros
 
-from clover2 import Clover2  # noqa: E402
-from clover2_fcu_bridge import (  # noqa: E402
+from clover2 import Clover2
+from clover2_fcu_bridge import (
     NavigationAbortedError,
     NavigationCanceledError,
     NavigationError,
     NavigationTimeoutError,
 )
 
-from lep_msgs.msg import Insulator, InsulatorArray  # noqa: E402
+from lep_msgs.msg import Insulator, InsulatorArray
 
 try:
-    from mavros_msgs.msg import State  # noqa: E402
-    from mavros_msgs.srv import CommandLong  # noqa: E402
-except Exception:  # pragma: no cover
+    from mavros_msgs.msg import State
+    from mavros_msgs.srv import CommandLong
+except Exception:
     State = None
     CommandLong = None
 
 try:
-    from mavros_msgs.srv import SetMode  # noqa: E402
-except Exception:  # pragma: no cover
+    from mavros_msgs.srv import SetMode
+except Exception:
     SetMode = None
 
 try:
-    from geometry_msgs.msg import PoseStamped  # noqa: E402
-except Exception:  # pragma: no cover
+    from geometry_msgs.msg import PoseStamped
+except Exception:
     PoseStamped = None
 
 NAN = float("nan")
 
-
 class MissionAbort(Exception):
-    """Прерывание миссии: reason = 'stop' | 'kill' | 'error'."""
 
     def __init__(self, reason: str, message: str = ""):
         super().__init__(message or reason)
         self.reason = reason
 
-
-# Вспомогательное
 def quat_to_matrix(q) -> np.ndarray:
     x, y, z, w = q
     n = x * x + y * y + z * z + w * w
@@ -87,14 +80,11 @@ def quat_to_matrix(q) -> np.ndarray:
         [s * (x * z - y * w), s * (y * z + x * w), 1 - s * (x * x + y * y)],
     ])
 
-
 def load_map_markers(path: Path) -> List[Tuple[float, float]]:
     data = yaml.safe_load(path.read_text(encoding="utf-8"))
     return [(float(m["pose"]["x"]), float(m["pose"]["y"])) for m in data["markers"]]
 
-
 class Grabber:
-    """Подписка на камеру: свежий кадр + CameraInfo."""
 
     def __init__(self, node, base: str):
         qos = QoSProfile(depth=1, reliability=QoSReliabilityPolicy.BEST_EFFORT)
@@ -116,7 +106,6 @@ class Grabber:
         self.info = msg
 
     def grab(self, timeout: float = 5.0):
-        """Ждёт ближайший НОВЫЙ кадр. Возвращает (bgr, header, CameraInfo)."""
         with self._cv:
             seq0 = self._seq
             if not self._cv.wait_for(lambda: self._seq > seq0, timeout):
@@ -130,8 +119,6 @@ class Grabber:
         bgr = self.bridge.imgmsg_to_cv2(msg, desired_encoding="bgr8")
         return bgr, msg.header, self.info
 
-
-# Нода
 class SurveyNode:
     def __init__(self, args):
         self.a = args
@@ -188,7 +175,7 @@ class SurveyNode:
         self._reset_mission_data()
 
         threading.Thread(target=self._supervisor, daemon=True).start()
-        self.log.info("lep_survey готова. Старт: веб-интерфейс или `ros2 service call /lep/start std_srvs/srv/Trigger`")
+        self.log.info("lep_survey ready")
 
     def _reset_mission_data(self):
         with self._lock:
@@ -205,7 +192,6 @@ class SurveyNode:
     def running(self) -> bool:
         return self._mission is not None and self._mission.is_alive()
 
-    # Управление: сервисы -> очередь -> supervisor
     def _svc(self, cmd: str, rs):
         if cmd == "start" and self.running:
             rs.success, rs.message = False, "миссия уже выполняется"
@@ -217,7 +203,6 @@ class SurveyNode:
         return rs
 
     def _supervisor(self):
-        """Отдельный поток: тут можно блокироваться на сервисах (в потоке spin - нельзя)."""
         while True:
             cmd = self._cmds.get()
             try:
@@ -237,7 +222,7 @@ class SurveyNode:
                     self._cancel_task()
                     self._force_disarm()
                     self.state, self.message = "killed", "Аварийное отключение моторов (kill switch)"
-            except Exception as e:  # noqa: BLE001
+            except Exception as e:
                 self.log.error(f"supervisor: {e}")
 
     def _cancel_task(self):
@@ -245,7 +230,7 @@ class SurveyNode:
         if t is not None:
             try:
                 t.cancel()
-            except Exception:  # noqa: BLE001
+            except Exception:
                 pass
 
     def _force_disarm(self):
@@ -253,10 +238,10 @@ class SurveyNode:
         if self._force_cli is not None and self._force_cli.wait_for_service(timeout_sec=1.0):
             req = CommandLong.Request()
             req.broadcast = False
-            req.command = 400            # MAV_CMD_COMPONENT_ARM_DISARM
+            req.command = 400
             req.confirmation = 0
-            req.param1 = 0.0             # disarm
-            req.param2 = 21196.0         # force (в полёте)
+            req.param1 = 0.0
+            req.param2 = 21196.0
             fut = self._force_cli.call_async(req)
             t0 = time.monotonic()
             while not fut.done() and time.monotonic() - t0 < 2.0:
@@ -265,21 +250,20 @@ class SurveyNode:
         if not ok:
             try:
                 self.drone.disarm()
-            except Exception as e:  # noqa: BLE001
+            except Exception as e:
                 self.log.error(f"disarm: {e}")
         for _ in range(3):
             try:
                 if not self.drone.is_armed():
                     break
-            except Exception:  # noqa: BLE001
+            except Exception:
                 break
             time.sleep(0.2)
             try:
                 self.drone.disarm()
-            except Exception:  # noqa: BLE001
+            except Exception:
                 pass
 
-    # Публикация
     def _rows(self):
         with self._lock:
             return LG.records_to_rows(self.records)
@@ -316,7 +300,7 @@ class SurveyNode:
         try:
             p = self.drone.get_position()
             st["drone"] = {"x": p.x, "y": p.y, "z": p.z, "yaw": p.yaw}
-        except Exception:  # noqa: BLE001
+        except Exception:
             pass
         with self._lock:
             st["towers"] = [{"id": r.tower_id, "x": r.x, "y": r.y, "confirmed": r.face_confirmed,
@@ -329,7 +313,6 @@ class SurveyNode:
         self.state, self.message = state, message
         self.log.info(f"[{state}] {message}")
 
-    # Низкоуровневые операции миссии
     def _check(self):
         if self._abort.is_set():
             raise MissionAbort(self._abort_reason)
@@ -365,7 +348,7 @@ class SurveyNode:
         if self._abort.is_set():
             try:
                 task.cancel()
-            except Exception:  # noqa: BLE001
+            except Exception:
                 pass
             raise MissionAbort(self._abort_reason)
 
@@ -373,7 +356,6 @@ class SurveyNode:
         return self.drone.get_position("map")
 
     def _climb_here(self, z, speed=0.6):
-        """Вертикальный подъём на месте (безопасно рядом с опорами и проводами)."""
         p = self._pos()
         if p.z < z - 0.3:
             self._nav(p.x, p.y, z, yaw=p.yaw, speed=speed)
@@ -402,7 +384,6 @@ class SurveyNode:
             pose_ok = pose is not None and all(
                 math.isfinite(v) for v in (pose.pose.position.x, pose.pose.position.y, pose.pose.position.z)
             )
-            # Если позиция не приходит (QoS/задержка), через 10 с всё равно пробуем взлететь.
             if pose_ok or time.monotonic() - state_since > 10.0:
                 time.sleep(2.0)
                 return
@@ -410,7 +391,6 @@ class SurveyNode:
         raise MissionAbort("error", "FCU не готов: нет /mavros/state или дрон уже в полёте")
 
     def _ensure_flight_mode(self, timeout=10.0):
-        """Если PX4 завис в AUTO.LAND/AUTO.RTL, переключаем его в POSCTL."""
         s = getattr(self, "_fcu_state", None)
         if s is None:
             return
@@ -425,7 +405,7 @@ class SurveyNode:
         req.base_mode = 0
         req.custom_mode = "POSCTL"
         self._set_mode_cli.call_async(req)
-        self.log.info(f"PX4 был в {mode}, переключаю в POSCTL")
+        self.log.info(f"PX4 {mode} -> POSCTL")
         t0 = time.monotonic()
         while time.monotonic() - t0 < timeout:
             self._check()
@@ -440,19 +420,16 @@ class SurveyNode:
             self._check()
             try:
                 return self._pos()
-            except Exception:  # noqa: BLE001
+            except Exception:
                 time.sleep(0.3)
         raise MissionAbort("error", "нет позиции дрона в TF (map->base_link): проверьте карту маркеров/локализацию")
 
-    # Камеры и позы
     def _camera_view(self, grabber: Grabber, kind: str):
         bgr, header, info = grabber.grab()
-        # кадр из заголовка, затем канонический оптический кадр Clover2
         canonical = "main_camera_link" if kind == "down" else "front_camera_link"
         frames = [f for f in (header.frame_id, canonical) if f]
         T = None
         frame = canonical
-        # поза в момент съёмки кадра; если TF ещё не догнал - несколько коротких повторов, затем последняя
         for attempt in range(8):
             for frame in frames:
                 try:
@@ -464,7 +441,7 @@ class SurveyNode:
                     T[:3, :3] = quat_to_matrix((q.x, q.y, q.z, q.w))
                     T[:3, 3] = (v.x, v.y, v.z)
                     break
-                except Exception:  # noqa: BLE001
+                except Exception:
                     continue
             if T is not None:
                 break
@@ -479,7 +456,7 @@ class SurveyNode:
         T, conv = LP.ensure_optical(T, expected)
         if conv != "optical" and not getattr(self, "_warned_" + kind, False):
             setattr(self, "_warned_" + kind, True)
-            self.log.warn(f"камера {kind}: соглашение осей кадра {frame} = {conv}")
+            self.log.warn(f"camera {kind}: {conv}")
         K = np.array(info.k, dtype=float).reshape(3, 3)
         cam = LP.CameraView(K, T, int(info.width), int(info.height))
         return bgr, cam
@@ -492,7 +469,6 @@ class SurveyNode:
         self.frame_counter += 1
         cv2.imwrite(str(d / f"{self.frame_counter:04d}_{name}.png"), img)
 
-    # Миссия
     def _run_mission(self):
         self._reset_mission_data()
         self.started_at = time.monotonic()
@@ -511,14 +487,14 @@ class SurveyNode:
             elif ab.reason == "kill":
                 self._set("killed", "Аварийное отключение моторов (kill switch)")
             else:
-                self.log.error(f"Ошибка миссии: {ab}")
-                self._set("landing", f"Ошибка: {ab}. Аварийная посадка")
+                self.log.error(f"mission: {ab}")
+                self._set("landing", f"Ошибка: {ab}")
                 self._safe_land()
-                self._set("error", f"Ошибка миссии: {ab}")
-        except Exception as e:  # noqa: BLE001
+                self._set("error", f"Ошибка: {ab}")
+        except Exception as e:
             import traceback
             traceback.print_exc()
-            self._set("landing", f"Сбой: {e}. Аварийная посадка")
+            self._set("landing", f"Сбой: {e}")
             try:
                 self._safe_land()
             finally:
@@ -528,10 +504,10 @@ class SurveyNode:
             self._task = None
 
     def _safe_land(self, timeout: float = 45.0):
-        self._abort.clear()   # посадка не должна прерываться повторным abort
+        self._abort.clear()
         try:
             self.drone.land()
-        except Exception as e:  # noqa: BLE001
+        except Exception as e:
             self.log.error(f"land: {e}")
         t0 = time.monotonic()
         while time.monotonic() - t0 < timeout:
@@ -542,7 +518,7 @@ class SurveyNode:
                     time.sleep(1.0)
                     if not self.drone.is_armed() or self._pos().z < 0.08:
                         return
-            except Exception:  # noqa: BLE001
+            except Exception:
                 pass
             time.sleep(0.3)
 
@@ -551,11 +527,11 @@ class SurveyNode:
         self._set("takeoff", "Ожидание FCU")
         self._wait_fcu()
         self._ensure_flight_mode()
-        self._set("takeoff", "Взлёт для инициализации локализации")
+        self._set("takeoff", "Взлёт")
         try:
             self._nav(0.0, 0.0, a.takeoff_rel, frame="base_link", speed=0.6)
         except NavigationAbortedError:
-            self.log.warn("первая попытка взлёта прервана, повтор после паузы")
+            self.log.warn("повтор взлёта")
             time.sleep(3.0)
             self._wait_fcu()
             self._nav(0.0, 0.0, a.takeoff_rel, frame="base_link", speed=0.6)
@@ -568,7 +544,6 @@ class SurveyNode:
             self._scan_plates(expected)
             self._inspect_pending()
         else:
-            # Зигзаговый обзор сверху; второй проход только если опор не хватило.
             for _ in range(len(self._passes())):
                 self._scan_pass()
                 self._finalize_hypotheses(expected)
@@ -578,7 +553,6 @@ class SurveyNode:
         confirmed = [r for r in self.records if r.face_confirmed]
         self.log.info(f"подтверждено опор: {len(confirmed)}/{expected}")
 
-        # возврат и посадка
         self._set("return", "Возврат в точку старта")
         self._climb_here(a.z_transit)
         self._nav(self.start_xy[0], self.start_xy[1], a.z_transit, yaw=0.0, speed=0.9)
@@ -586,13 +560,11 @@ class SurveyNode:
         self._set("landing", "Посадка")
         self._safe_land()
 
-    # обзор сверху
     def _passes(self):
         a = self.a
         return [(a.z_scan, a.spacing, False), (a.z_scan - 1.0, a.spacing * 0.8, True)]
 
     def _scan_plates(self, expected: int):
-        """Один проход по карте: ищем синие таблички передней камерой."""
         a = self.a
         z = 1.6
         self._set("scan", "Поиск опор по синим табличкам")
@@ -610,7 +582,7 @@ class SurveyNode:
                     self._check()
                     try:
                         bgr, cam = self._camera_view(self.front_cam, "front")
-                    except Exception as e:  # noqa: BLE001
+                    except Exception as e:
                         self.log.warn(f"кадр передней камеры: {e}")
                         continue
                     for d in LP.find_plates_full(bgr, cam):
@@ -647,7 +619,7 @@ class SurveyNode:
         for _ in range(2):
             try:
                 bgr, cam = self._camera_view(self.main_cam, "down")
-            except Exception as e:  # noqa: BLE001
+            except Exception as e:
                 self.log.warn(f"кадр нижней камеры: {e}")
                 continue
             dots = LP.detect_top_dots(bgr, cam, markers_xy=self.markers_xy,
@@ -692,7 +664,6 @@ class SurveyNode:
             self.pending = hyps
         self.log.info("кандидаты опор: " + ", ".join(f"({h.x:.2f},{h.y:.2f}) score={h.score}" for h in hyps))
 
-    # осмотр опор
     def _inspect_pending(self):
         todo = list(self.pending)
         for h in todo:
@@ -751,7 +722,7 @@ class SurveyNode:
                 self._check()
                 try:
                     bgr, cam = self._camera_view(self.front_cam, "front")
-                except Exception as e:  # noqa: BLE001
+                except Exception as e:
                     self.log.warn(f"кадр передней камеры: {e}")
                     continue
                 frames += 1
@@ -768,11 +739,10 @@ class SurveyNode:
                 plate_centres = centres
 
         if face_side is None:
-            self.log.warn(f"опора ({h.x:.2f},{h.y:.2f}): табличка не найдена ни с одной стороны - отбрасываю кандидата")
+            self.log.warn(f"опора ({h.x:.2f},{h.y:.2f}): нет таблички")
             self.rejected.append((h.x, h.y))
             return
 
-        # центр: усредняем оценку сверху и по табличке
         pc = np.mean(np.array(plate_centres), axis=0)
         if math.hypot(pc[0] - centre[0], pc[1] - centre[1]) < 1.2:
             centre = [0.5 * centre[0] + 0.5 * float(pc[0]), 0.5 * centre[1] + 0.5 * float(pc[1])]
@@ -784,20 +754,17 @@ class SurveyNode:
             self.records.append(rec)
         self.log.info(f"опора #{rec.tower_id}: центр ({rec.x:.2f}, {rec.y:.2f}), лицо {math.degrees(math.atan2(face[1], face[0])):.0f}°")
 
-        # цвета по всем сохранённым кадрам (с обеих сторон, если были)
         for bgr, cam, _side in stored:
             self._vote(rec, bgr, cam)
         self._publish_insulators()
 
-        # первая оценка цветов
         first = {n: (rec.decided(n) or (None, 0.0))[0] for n in TS.INSULATOR_NUMBERS}
 
-        # дополнительные кадры с лицевой стороны для надёжности
         for _ in range(2):
             self._check()
             try:
                 bgr, cam = self._camera_view(self.front_cam, "front")
-            except Exception:  # noqa: BLE001
+            except Exception:
                 continue
             self._vote(rec, bgr, cam)
             time.sleep(0.25)
@@ -805,22 +772,20 @@ class SurveyNode:
 
         second = {n: (rec.decided(n) or (None, 0.0))[0] for n in TS.INSULATOR_NUMBERS}
         agree = sum(1 for n in TS.INSULATOR_NUMBERS if first[n] is not None and first[n] == second[n])
-        self.log.info(f"опора #{rec.tower_id}: двойная проверка совпала {agree}/4")
+        self.log.info(f"опора #{rec.tower_id}: проверка {agree}/4")
 
-        # Если цвет не определён, расходятся данные или уверенность низкая - облёт.
         def uncertain(n):
             d = rec.decided(n)
             return d is None or d[1] < 0.55
 
         if agree < 4 or any(uncertain(n) for n in TS.INSULATOR_NUMBERS):
-            self.log.warn(f"опора #{rec.tower_id}: нужен дополнительный облёт")
+            self.log.warn(f"опора #{rec.tower_id}: повторный осмотр")
             self._orbit_tower(rec)
 
         desc = ", ".join(f"{n}:{(rec.decided(n) or ('?', 0))[0]}" for n in TS.INSULATOR_NUMBERS)
         self.log.info(f"опора #{rec.tower_id}: изоляторы {desc}")
 
     def _orbit_tower(self, rec: LG.TowerRecord):
-        """Запасной осмотр: четыре точки вокруг опоры, если сбоку изоляторы не видны."""
         a = self.a
         for k in range(4):
             self._check()
@@ -834,7 +799,7 @@ class SurveyNode:
                 self._check()
                 try:
                     bgr, cam = self._camera_view(self.front_cam, "front")
-                except Exception:  # noqa: BLE001
+                except Exception:
                     continue
                 pl = LP.find_plate(bgr, cam, (rec.x, rec.y), n)
                 if pl.visible:
@@ -849,7 +814,6 @@ class SurveyNode:
             for n, o in obs.items():
                 if o.color is not None and o.confidence > 0.2:
                     rec.add_vote(n, o.color, o.confidence)
-
 
 def parse_args():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -868,7 +832,6 @@ def parse_args():
     ap.add_argument("--save-frames", default=None, help="папка для сохранения кадров (отладка)")
     return ap.parse_args()
 
-
 def main():
     args = parse_args()
     node = SurveyNode(args)
@@ -880,7 +843,6 @@ def main():
             time.sleep(0.5)
     except KeyboardInterrupt:
         pass
-
 
 if __name__ == "__main__":
     main()

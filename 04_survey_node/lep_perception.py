@@ -1,5 +1,3 @@
-"""Зрение и геометрия: камера, ArUco, изоляторы, табличка."""
-
 from __future__ import annotations
 
 import math
@@ -12,27 +10,24 @@ import cv2
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from lep_common import tower_spec as TS  # noqa: E402
+from lep_common import tower_spec as TS
 
-# Цветовые пороги (HSV OpenCV: H 0..179, S/V 0..255)
 BLUE_H = (100, 130)
 BLUE_S_MIN = 120
 BLUE_V_MIN = 50
 
-RED_H_LOW = 6          # красный: H <= 6 или H >= 170
+RED_H_LOW = 6
 RED_H_HIGH = 170
 BROWN_H = (7, 30)
-SAT_MIN = 110          # минимальная насыщенность «цветных» изоляторов
+SAT_MIN = 110
 COLOR_V_MIN = 40
 
-BLACK_V_MAX = 75       # чёрный: тёмный и почти без насыщенности
+BLACK_V_MAX = 75
 BLACK_S_MAX = 95
 
-COLORS = TS.COLOR_NAMES  # ("black", "brown", "red")
-
+COLORS = TS.COLOR_NAMES
 
 def color_masks(bgr: np.ndarray) -> Dict[str, np.ndarray]:
-    """Бинарные маски (uint8 0/255) для black/brown/red/blue."""
     hsv = cv2.cvtColor(bgr, cv2.COLOR_BGR2HSV)
     h, s, v = hsv[..., 0], hsv[..., 1], hsv[..., 2]
     sat_ok = (s >= SAT_MIN) & (v >= COLOR_V_MIN)
@@ -47,11 +42,8 @@ def color_masks(bgr: np.ndarray) -> Dict[str, np.ndarray]:
         "blue": blue.astype(np.uint8) * 255,
     }
 
-
-# Камера
 @dataclass
 class CameraView:
-    """Камера с известной позой. T_map_cam - оптическая СК камеры (z вперёд, x вправо, y вниз) в map."""
 
     K: np.ndarray
     T_map_cam: np.ndarray
@@ -100,20 +92,11 @@ class CameraView:
     def in_image(self, u: float, v: float, margin: float = 0.0) -> bool:
         return margin <= u < self.width - margin and margin <= v < self.height - margin
 
-
-# Преобразование «корпусная» СК камеры (x вперёд, y влево, z вверх) -> оптическая
 _BODY_TO_OPTICAL = np.array([[0.0, 0.0, 1.0],
                              [-1.0, 0.0, 0.0],
                              [0.0, -1.0, 0.0]])
 
-
 def ensure_optical(T: np.ndarray, expected_forward: np.ndarray) -> Tuple[np.ndarray, str]:
-    """Проверка соглашения осей кадра камеры.
-
-    По стеку Clover2 кадр *_camera_link - оптический (z вперёд). На случай иной
-    конфигурации сверяем направление взгляда с ожидаемым (вниз для нижней камеры,
-    по курсу дрона - для передней) и при необходимости пересчитываем из корпусной СК.
-    """
     ef = np.asarray(expected_forward, dtype=float)
     ef = ef / np.linalg.norm(ef)
     z_col = T[:3, 2]
@@ -126,13 +109,9 @@ def ensure_optical(T: np.ndarray, expected_forward: np.ndarray) -> Tuple[np.ndar
         return T2, "body->optical"
     return T, "unverified"
 
-
-# ArUco
 _ARUCO_DETECTOR = None
 
-
 def detect_marker_quads(bgr: np.ndarray, dictionary: str = "DICT_4X4_1000") -> List[np.ndarray]:
-    """Углы найденных ArUco-маркеров (список массивов 4x2) - для маскирования."""
     global _ARUCO_DETECTOR
     aruco = cv2.aruco
     gray = cv2.cvtColor(bgr, cv2.COLOR_BGR2GRAY)
@@ -151,7 +130,6 @@ def detect_marker_quads(bgr: np.ndarray, dictionary: str = "DICT_4X4_1000") -> L
         corners, ids, _ = aruco.detectMarkers(gray, obj[0], parameters=obj[1])
     return [c.reshape(4, 2) for c in corners] if ids is not None else []
 
-
 def marker_mask(shape, quads: Sequence[np.ndarray], scale: float = 1.45) -> np.ndarray:
     m = np.zeros(shape[:2], np.uint8)
     for q in quads:
@@ -159,8 +137,6 @@ def marker_mask(shape, quads: Sequence[np.ndarray], scale: float = 1.45) -> np.n
         cv2.fillConvexPoly(m, np.round(c + (q - c) * scale).astype(np.int32), 255)
     return m
 
-
-# Вспомогательное: связные компоненты нужного размера
 @dataclass
 class Blob:
     cx: float
@@ -171,7 +147,6 @@ class Blob:
     w: int
     h: int
     touches_border: bool = False
-
 
 def _blobs(mask: np.ndarray, open_k: int, min_area: float, max_area: float) -> List[Blob]:
     if open_k >= 2:
@@ -188,8 +163,6 @@ def _blobs(mask: np.ndarray, open_k: int, min_area: float, max_area: float) -> L
                         x <= 1 or y <= 1 or x + w >= W - 1 or y + h >= H - 1))
     return out
 
-
-# Нижняя камера: верхние изоляторы -> «точки»
 @dataclass
 class Dot:
     x: float
@@ -198,22 +171,11 @@ class Dot:
     area: float
     expected_area: float
 
-
-def known_marker_mask(cam: CameraView, markers_xy: Sequence[Tuple[float, float]], half: float = 0.21,
+def known_marker_mask(cam: CameraView, markers_xy: Sequence[Tuple[float, float]], half: float = 0.24,
                       shape=None) -> np.ndarray:
-    """Маска «чёрных квадратов» маркеров по КАРТЕ маркеров и позе камеры.
-
-    Карта маркеров известна заранее (это та же карта, по которой летит дрон), поэтому чёрные
-    клетки маркеров можно исключить из поиска чёрных изоляторов, даже если маркер частично
-    закрыт опорой и детектор ArUco его не нашёл. half = 0.18 (полусторона) + 0.03 запас.
-    """
     h, w = (shape[0], shape[1]) if shape is not None else (cam.height, cam.width)
     m = np.zeros((h, w), np.uint8)
-    o = cam.origin
-    reach = 1.6 * abs(o[2]) + 1.0
     for mx, my in markers_xy:
-        if abs(mx - o[0]) > reach or abs(my - o[1]) > reach:
-            continue
         pts = []
         for dx, dy in ((-half, -half), (half, -half), (half, half), (-half, half)):
             r = cam.project((mx + dx, my + dy, 0.0))
@@ -225,16 +187,10 @@ def known_marker_mask(cam: CameraView, markers_xy: Sequence[Tuple[float, float]]
             cv2.fillConvexPoly(m, np.round(np.array(pts)).astype(np.int32), 255)
     return m
 
-
 def detect_top_dots(bgr: np.ndarray, cam: CameraView, quads: Optional[Sequence[np.ndarray]] = None,
                     plane_z: float = TS.DOT_PLANE_Z, border: int = 6,
                     markers_xy: Optional[Sequence[Tuple[float, float]]] = None,
                     include_black: bool = True) -> List[Dot]:
-    """Находит верхние изоляторы (чёрные/коричневые/красные «кружки» диаметром 0.10 м).
-
-    Положение пересчитывается в плоскость z=plane_z (верхняя часть изолятора) по позе камеры.
-    markers_xy - координаты центров маркеров карты (для маскирования их чёрных клеток).
-    """
     masks = color_masks(bgr)
     H, W = bgr.shape[:2]
     if quads is None:
@@ -252,7 +208,6 @@ def detect_top_dots(bgr: np.ndarray, cam: CameraView, quads: Optional[Sequence[n
     open_k = max(2, int(round(0.22 * d_px)))
 
     dots: List[Dot] = []
-    # Чёрные клетки ArUco дают много ложных точек, поэтому чёрный можно отключить.
     for color in (COLORS if include_black else ("brown", "red")):
         m = masks[color].copy()
         if color == "black":
@@ -261,7 +216,6 @@ def detect_top_dots(bgr: np.ndarray, cam: CameraView, quads: Optional[Sequence[n
         m[-border:, :] = 0
         m[:, :border] = 0
         m[:, -border:] = 0
-        # чёрные клетки маркеров мельче изоляторов: для чёрного поднимаю нижний порог площади
         min_area = 0.70 * a0 if color == "black" else 0.18 * a0
         for b in _blobs(m, open_k, min_area, 2.4 * a0):
             if b.touches_border:
@@ -270,7 +224,7 @@ def detect_top_dots(bgr: np.ndarray, cam: CameraView, quads: Optional[Sequence[n
             if aspect > 2.0 or aspect < 0.5:
                 continue
             fill = b.area / max(1.0, b.w * b.h)
-            if fill < 0.45 or fill > 0.90:      # диск, а не рамка/тонкая линия или квадратная клетка маркера
+            if fill < 0.45 or fill > 0.90:
                 continue
             p = cam.intersect_plane_z(b.cx, b.cy, plane_z)
             if p is None:
@@ -278,8 +232,6 @@ def detect_top_dots(bgr: np.ndarray, cam: CameraView, quads: Optional[Sequence[n
             dots.append(Dot(float(p[0]), float(p[1]), color, b.area, a0))
     return dots
 
-
-# Передняя камера: табличка и изоляторы
 @dataclass
 class PlateResult:
     visible: bool
@@ -287,9 +239,8 @@ class PlateResult:
     expected_px: float = 0.0
     uv: Optional[Tuple[float, float]] = None
     width_px: float = 0.0
-    centre_xy: Optional[Tuple[float, float]] = None   # оценка центра основания опоры по табличке
-    surface_xy: Optional[Tuple[float, float]] = None  # точка на синей поверхности (центр таблички)
-
+    centre_xy: Optional[Tuple[float, float]] = None
+    surface_xy: Optional[Tuple[float, float]] = None
 
 def _roi(cam: CameraView, u: float, v: float, half_u: float, half_v: float):
     x0 = int(max(0, math.floor(u - half_u)))
@@ -298,14 +249,8 @@ def _roi(cam: CameraView, u: float, v: float, half_u: float, half_v: float):
     y1 = int(min(cam.height, math.ceil(v + half_v)))
     return x0, y0, x1, y1
 
-
 def find_plate(bgr: np.ndarray, cam: CameraView, centre_xy: Tuple[float, float],
                face_dir: Tuple[float, float], masks: Optional[Dict[str, np.ndarray]] = None) -> PlateResult:
-    """Видна ли синяя табличка у опоры (центр centre_xy), если её лицо смотрит в face_dir.
-
-    Ищем синее пятно в окрестности ожидаемой проекции таблички. Если лицо опоры
-    направлено в другую сторону, синего пятна не будет (с тыла табличка серая).
-    """
     masks = masks or color_masks(bgr)
     fx_, fy_ = face_dir
     plate_x = TS.plate_front_distance()
@@ -317,7 +262,6 @@ def find_plate(bgr: np.ndarray, cam: CameraView, centre_xy: Tuple[float, float],
     scale = cam.fx / depth
     exp_w = TS.PLATE_SIZE * scale
     expected = exp_w * exp_w
-    # окно поиска: +/-1.0 м вокруг ожидаемого центра (кандидат от таблички может быть неточным)
     x0, y0, x1, y1 = _roi(cam, u, v, 1.0 * scale + exp_w / 2, 1.0 * scale + exp_w / 2)
     if x1 - x0 < 4 or y1 - y0 < 4:
         return PlateResult(False, expected_px=expected)
@@ -326,7 +270,6 @@ def find_plate(bgr: np.ndarray, cam: CameraView, centre_xy: Tuple[float, float],
     if not blobs:
         return PlateResult(False, expected_px=expected)
     b = max(blobs, key=lambda q: q.area)
-    # размеры пятна должны соответствовать табличке на этой дистанции (0.5..1.7 от ожидаемых)
     ok_size = 0.5 * exp_w <= b.w <= 1.7 * exp_w and 0.5 * exp_w <= b.h <= 1.7 * exp_w
     visible = ok_size and b.area >= 0.30 * expected
     res = PlateResult(visible, blue_px=b.area, expected_px=expected)
@@ -340,19 +283,15 @@ def find_plate(bgr: np.ndarray, cam: CameraView, centre_xy: Tuple[float, float],
         res.centre_xy = (float(S[0] - fx_ * plate_x), float(S[1] - fy_ * plate_x))
     return res
 
-
 @dataclass
 class PlateDetection:
-    """Синяя табличка, найденная по всему кадру (без известного центра опоры)."""
     x: float
     y: float
     face: Tuple[float, float]
     score: float
     uv: Tuple[float, float]
 
-
 def find_plates_full(bgr: np.ndarray, cam: CameraView, min_area: float = 12.0) -> List[PlateDetection]:
-    """Ищет синие таблички по всему кадру и оценивает центр опоры по размеру таблички."""
     masks = color_masks(bgr)
     out: List[PlateDetection] = []
     for b in _blobs(masks["blue"], 2, min_area, 20000):
@@ -377,7 +316,6 @@ def find_plates_full(bgr: np.ndarray, cam: CameraView, min_area: float = 12.0) -
         out.append(PlateDetection(x, y, face, float(b.area), (b.cx, b.cy)))
     return out
 
-
 @dataclass
 class SlotObservation:
     number: int
@@ -387,15 +325,11 @@ class SlotObservation:
     confidence: float = 0.0
     uv: Optional[Tuple[float, float]] = None
 
-
-# Эффективная площадь силуэта изолятора ~ 60% от 0.10x0.15 м
 _INS_SILHOUETTE = 0.60 * TS.INSULATOR_DIAMETER * TS.INSULATOR_LENGTH
-
 
 def classify_slots(bgr: np.ndarray, cam: CameraView, centre_xy: Tuple[float, float],
                    face_dir: Tuple[float, float], masks: Optional[Dict[str, np.ndarray]] = None
                    ) -> Dict[int, SlotObservation]:
-    """Цвет каждого из четырёх изоляторов; нумерация по лицевой стороне face_dir."""
     masks = masks or color_masks(bgr)
     yaw = math.atan2(face_dir[1], face_dir[0])
     out: Dict[int, SlotObservation] = {}
@@ -421,7 +355,7 @@ def classify_slots(bgr: np.ndarray, cam: CameraView, centre_xy: Tuple[float, flo
             best = 0.0
             for b in _blobs(sub, open_k, 0.15 * exp_area, 3.0 * exp_area):
                 asp = b.w / max(1.0, b.h)
-                if asp < 0.30 or asp > 1.9:     # отсекает плоские клетки далёких маркеров
+                if asp < 0.30 or asp > 1.9:
                     continue
                 best = max(best, b.area)
             obs.areas[color] = best
