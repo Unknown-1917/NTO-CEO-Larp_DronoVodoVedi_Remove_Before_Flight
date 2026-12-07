@@ -685,8 +685,7 @@ class SurveyNode:
         hyps = [h for h in self._current_hyps() if h.score >= 3]
         have = len([r for r in self.records if r.face_confirmed])
         hyps.sort(key=lambda h: -h.score)
-        # берём с запасом: среди кандидатов бывают ложные (их отсеет осмотр табличкой)
-        hyps = hyps[: max(0, expected - have) + 2] if expected else hyps
+        hyps = hyps[: max(0, expected - have)] if expected else hyps
         sx, sy = self.start_xy
         hyps.sort(key=lambda h: math.hypot(h.x - sx, h.y - sy))
         with self._lock:
