@@ -1,16 +1,9 @@
-#!/usr/bin/env bash
-# Первичная настройка симулятора. Запускать в виртуальной машине:
-#
-#     bash 01_simulator_setup/setup_simulator.sh [--seed N]
-#
-# Скрипт проверяет окружение, собирает lep_msgs, генерирует карту, модели и мир.
-set -eo pipefail   # без -u: setup.bash ROS использует неинициализированные переменные
+set -eo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SEED_ARG=()
 if [ "${1:-}" = "--seed" ] && [ -n "${2:-}" ]; then SEED_ARG=(--seed "$2"); fi
 
-# shellcheck disable=SC1091
 source "$REPO/env.sh"
 
 ok()   { echo -e "  \e[32m[OK]\e[0m $*"; }
@@ -40,7 +33,7 @@ mkdir -p "$REPO/ros_ws"
       --build-base "$REPO/ros_ws/build" --install-base "$REPO/ros_ws/install" \
       --symlink-install --event-handlers console_direct+ 2>&1 | tail -n 15
 )
-# shellcheck disable=SC1091
+
 source "$REPO/ros_ws/install/setup.bash"
 ros2 interface show lep_msgs/msg/InsulatorArray >/dev/null || fail "lep_msgs не собрался"
 ok "lep_msgs/InsulatorArray доступно"
@@ -69,13 +62,3 @@ fi
 rm -f "$TMP_SDF"
 
 cat <<EOF
-
-Готово. Дальше (в отдельных терминалах, в каждом сначала: source $REPO/env.sh):
-
-  1) симулятор:    ros2 launch $REPO/01_simulator_setup/launch/lep_sim.launch.py
-  2) проверка:     python3 $REPO/01_simulator_setup/check_cameras.py
-  3) обследование: python3 $REPO/04_survey_node/survey_node.py
-  4) веб:          python3 $REPO/05_web_app/server.py    (http://localhost:8080)
-
-Новый случайный мир:  python3 $REPO/03_world_generation/generate_world.py   и перезапуск симулятора.
-EOF
