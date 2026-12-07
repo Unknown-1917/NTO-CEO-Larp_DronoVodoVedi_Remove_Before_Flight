@@ -164,6 +164,7 @@ class TowerRecord:
     face_confirmed: bool = False
     centre_obs: int = 1
     votes: Dict[int, Dict[str, float]] = field(default_factory=dict)
+    counts: Dict[int, Dict[str, int]] = field(default_factory=dict)
     obs_count: Dict[int, int] = field(default_factory=dict)
 
     def update_centre(self, x: float, y: float, weight: float = 1.0) -> None:
@@ -175,19 +176,25 @@ class TowerRecord:
     def add_vote(self, number: int, color: str, weight: float) -> None:
         v = self.votes.setdefault(number, {})
         v[color] = v.get(color, 0.0) + weight
+        c = self.counts.setdefault(number, {})
+        c[color] = c.get(color, 0) + 1
         self.obs_count[number] = self.obs_count.get(number, 0) + 1
 
     def reset_votes(self) -> None:
         self.votes.clear()
+        self.counts.clear()
         self.obs_count.clear()
 
     def decided(self, number: int) -> Optional[Tuple[str, float]]:
         v = self.votes.get(number)
         if not v:
             return None
-        col = max(v, key=v.get)
-        total = sum(v.values())
-        return col, v[col] / total if total > 0 else 0.0
+        c = self.counts.get(number, {})
+        col = max(v, key=lambda k: (c.get(k, 0), v[k]))
+        total_c = sum(c.values()) or 1
+        total_w = sum(v.values()) or 1.0
+        conf = 0.5 * (c.get(col, 0) / total_c) + 0.5 * (v[col] / total_w)
+        return col, conf
 
 def records_to_rows(towers: Sequence[TowerRecord]) -> List[dict]:
     rows = []

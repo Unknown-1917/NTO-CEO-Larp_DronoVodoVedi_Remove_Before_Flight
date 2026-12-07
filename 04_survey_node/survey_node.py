@@ -711,6 +711,7 @@ class SurveyNode:
         stored: List[Tuple[np.ndarray, LP.CameraView, int]] = []
         face_side = None
         plate_centres: List[Tuple[float, float]] = []
+        plate_surfaces: List[Tuple[float, float]] = []
 
         for side in sides:
             vx, vy, yaw = LG.viewpoint(tuple(centre), normal, side, others)
@@ -731,6 +732,8 @@ class SurveyNode:
                 if pl.visible:
                     vis += 1
                     centres.append(pl.centre_xy)
+                    if pl.surface_xy is not None:
+                        plate_surfaces.append(pl.surface_xy)
                 self._save(f"front_s{side}_{'plate' if pl.visible else 'noplate'}", bgr)
                 time.sleep(0.25)
             self.log.info(f"сторона {side:+d}: табличка видна на {vis}/{frames} кадрах")
@@ -747,6 +750,12 @@ class SurveyNode:
         if math.hypot(pc[0] - centre[0], pc[1] - centre[1]) < 1.2:
             centre = [0.5 * centre[0] + 0.5 * float(pc[0]), 0.5 * centre[1] + 0.5 * float(pc[1])]
         face = (face_side * normal[0], face_side * normal[1])
+        if plate_surfaces:
+            ps = np.mean(np.array(plate_surfaces), axis=0)
+            vx, vy = float(ps[0] - centre[0]), float(ps[1] - centre[1])
+            n = math.hypot(vx, vy)
+            if n > 0.05:
+                face = (vx / n, vy / n)
 
         with self._lock:
             rec = LG.TowerRecord(self.next_id, centre[0], centre[1], face=face, face_confirmed=True)
