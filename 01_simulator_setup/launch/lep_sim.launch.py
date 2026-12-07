@@ -94,8 +94,6 @@ def generate_launch_description():
             os.pathsep,
             str(REPO / "02_lep_models" / "models"),
             os.pathsep,
-            os.path.join(pkg_gz_sim, "models"),
-            os.pathsep,
             EnvironmentVariable("GZ_SIM_RESOURCE_PATH", default_value=""),
         ],
     )
