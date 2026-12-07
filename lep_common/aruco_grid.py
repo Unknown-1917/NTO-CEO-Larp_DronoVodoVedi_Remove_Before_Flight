@@ -112,14 +112,20 @@ def verify_textures(arena: Arena, tex_dir: Path) -> list:
             errors.append(f"нет текстуры {p.name}")
             continue
         img = cv2.imread(str(p), cv2.IMREAD_GRAYSCALE)
-        # приводим к канонической ориентации (отменяем поправки текстуры) только для проверки id
+        # отменяем поправки текстуры (поворот/зеркала), чтобы проверить исходную ориентацию
+        if arena.texture_flip_v:
+            img = np.flipud(img)
+        if arena.texture_flip_h:
+            img = np.fliplr(img)
+        if arena.texture_rot90:
+            img = np.rot90(img, -(arena.texture_rot90 % 4))
+        img = np.ascontiguousarray(img)
         corners, ids, _ = detect(img)
         if ids is None or mk["id"] not in ids.flatten().tolist():
             errors.append(f"маркер {mk['id']}: не распознан на текстуре {p.name}")
             continue
-        if not (arena.texture_rot90 or arena.texture_flip_h or arena.texture_flip_v):
-            idx = ids.flatten().tolist().index(mk["id"])
-            tl = corners[idx].reshape(4, 2)[0]
-            if abs(tl[0] - m) > 2 or abs(tl[1] - m) > 2:
-                errors.append(f"маркер {mk['id']}: неверная ориентация (угол 0 в {tl.tolist()})")
+        idx = ids.flatten().tolist().index(mk["id"])
+        tl = corners[idx].reshape(4, 2)[0]
+        if abs(tl[0] - m) > 2 or abs(tl[1] - m) > 2:
+            errors.append(f"маркер {mk['id']}: неверная ориентация (угол 0 в {tl.tolist()})")
     return errors

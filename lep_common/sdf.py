@@ -290,9 +290,14 @@ def default_span_wires(length: float = 3.0) -> dict:
     return w
 
 
-# Маркер ArUco: плоскость с текстурой
+# Маркер ArUco: тонкий box с текстурой на верхней грани.
+# Именно box (а не plane), как у штатного aruco_plane из clover2_gz_sim: раскладка UV верхней грани у box
+# известна из штатной карты (столбец картинки -> +Y мира, строка картинки вниз -> +X мира), а у plane - нет.
+MARKER_THICK = 0.001
+
+
 def marker_model_xml(marker_id: int, x: float, y: float, size_white: float, texture_uri: str,
-                     z: float = 0.001, yaw: float = 0.0) -> str:
+                     z: float = MARKER_THICK / 2.0, yaw: float = 0.0) -> str:
     return f"""  <model name="aruco_{marker_id}">
     <static>true</static>
     <pose>{x:.5f} {y:.5f} {z:.5f} 0 0 {yaw:.6f}</pose>
@@ -300,10 +305,9 @@ def marker_model_xml(marker_id: int, x: float, y: float, size_white: float, text
       <visual name="marker">
         <cast_shadows>false</cast_shadows>
         <geometry>
-          <plane>
-            <normal>0 0 1</normal>
-            <size>{size_white:.5f} {size_white:.5f}</size>
-          </plane>
+          <box>
+            <size>{size_white:.5f} {size_white:.5f} {MARKER_THICK:.5f}</size>
+          </box>
         </geometry>
         <material>
           <ambient>1 1 1 1</ambient>
