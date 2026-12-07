@@ -114,6 +114,15 @@ def generate_launch_description():
         launch_arguments={"use_sim_time": use_sim_time}.items(),
     )
 
+    rangefinder_bridge = ExecuteProcess(
+        cmd=[
+            "ros2", "run", "ros_gz_bridge", "parameter_bridge",
+            f"/world/{WORLD_NAME}/model/{MODEL_NAME}/link/base_link/sensor/rangefinder/scan"
+            "@sensor_msgs/msg/LaserScan[gz.msgs.LaserScan",
+        ],
+        output="screen",
+    )
+
     # дрон: генерация SDF из xacro, спавн, PX4 SITL; ОБЕ камеры включены
     spawn = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(os.path.join(pkg_gz_sim, "launch", "spawn.launch.py")),
@@ -167,6 +176,7 @@ def generate_launch_description():
             LogInfo(msg=["[lep_sim] мир: ", LaunchConfiguration("world_file"), "  карта: ", map_file]),
             OpaqueFunction(function=_gazebo),
             bridge,
+            rangefinder_bridge,
             spawn,
             clover2,
             follow,
