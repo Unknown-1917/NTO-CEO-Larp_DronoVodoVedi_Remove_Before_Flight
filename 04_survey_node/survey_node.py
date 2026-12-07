@@ -641,9 +641,6 @@ class SurveyNode:
             self._capture_top(z)
             self.message = (f"Обзор сверху, проход {self.pass_idx + 1}: точка {i + 1}/{len(wps)}, "
                             f"найдено опор: {len(self._current_hyps())}")
-            # Раньше обзор прерывался, как только набиралось нужное число кандидатов. В реальной
-            # симуляции среди них бывают ложные, и настоящая опора оставалась необследованной.
-            # Поэтому проход всегда доводится до конца.
         self.pass_idx += 1
 
     def _capture_top(self, z):
@@ -685,7 +682,7 @@ class SurveyNode:
         return len(hyps) + have >= self.a.towers
 
     def _finalize_hypotheses(self, expected: int):
-        hyps = self._current_hyps()
+        hyps = [h for h in self._current_hyps() if h.score >= 3]
         have = len([r for r in self.records if r.face_confirmed])
         hyps.sort(key=lambda h: -h.score)
         # берём с запасом: среди кандидатов бывают ложные (их отсеет осмотр табличкой)

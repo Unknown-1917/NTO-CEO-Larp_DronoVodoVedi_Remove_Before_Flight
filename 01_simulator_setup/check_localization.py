@@ -1,14 +1,3 @@
-#!/usr/bin/env python3
-"""Сверка локализации дрона с истинной позой в Gazebo.
-
-Сравнивает TF map->base_link (локализация по ArUco-карте) с настоящей позой модели px4 в Gazebo.
-Если текстуры маркеров в мире повёрнуты/отзеркалены относительно карты, расхождение будет большим
-(по yaw - на 90/180 градусов, по XY - на метры).
-
-Запуск: после старта симулятора и взлёта (или хотя бы когда дрон видит маркеры):
-    python3 01_simulator_setup/check_localization.py
-"""
-
 import math
 import re
 import subprocess
@@ -83,7 +72,7 @@ def main() -> int:
         rclpy.spin_once(node, timeout_sec=0.2)
         try:
             tr = buf.lookup_transform("map", "base_link", Time())
-        except Exception:  # noqa: BLE001
+        except Exception:
             pass
     if tr is None:
         print("[FAIL] нет TF map->base_link: локализация по маркерам не работает "
@@ -120,6 +109,6 @@ if __name__ == "__main__":
     code = main()
     try:
         rclpy.shutdown()
-    except Exception:  # noqa: BLE001
+    except Exception:
         pass
     sys.exit(code)

@@ -1,5 +1,3 @@
-"""Запуск Gazebo с миром ЛЭП и Clover2."""
-
 import os
 from pathlib import Path
 
@@ -25,9 +23,8 @@ from launch_ros.substitutions import FindPackageShare
 
 REPO = Path(__file__).resolve().parents[2]
 GENERATED = REPO / "generated"
-WORLD_NAME = "clover2_aruco"  # имя <world> внутри SDF (его ждёт ros_gz_sim create)
-MODEL_NAME = "px4"            # имя модели дрона в Gazebo
-
+WORLD_NAME = "clover2_aruco"
+MODEL_NAME = "px4"
 
 def _gazebo(context, *args, **kwargs):
     world_file = LaunchConfiguration("world_file").perform(context)
@@ -85,16 +82,12 @@ def generate_launch_description():
             default_value=EnvironmentVariable("CLOVER2_GZ_SIM_RENDER_ENGINE", default_value=""),
         ),
     ]
-
-    # пути ресурсов Gazebo: модели ЛЭП + текстуры маркеров
     resource_path = SetEnvironmentVariable(
         name="GZ_SIM_RESOURCE_PATH",
         value=[
             str(GENERATED / "models"),
             os.pathsep,
             str(REPO / "02_lep_models" / "models"),
-            os.pathsep,
-            os.path.join(pkg_gz_sim, "models"),
             os.pathsep,
             EnvironmentVariable("GZ_SIM_RESOURCE_PATH", default_value=""),
         ],
@@ -107,16 +100,12 @@ def generate_launch_description():
             EnvironmentVariable("GZ_SIM_SYSTEM_PLUGIN_PATH", default_value=""),
         ],
     )
-
-    # мост Gazebo <-> ROS (общий: clock и т.п.)
     bridge = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             PathJoinSubstitution([FindPackageShare("clover2_gz_sim"), "launch", "bridge.launch.py"])
         ),
         launch_arguments={"use_sim_time": use_sim_time}.items(),
     )
-
-    # дрон: генерация SDF из xacro, спавн, PX4 SITL; ОБЕ камеры включены
     spawn = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(os.path.join(pkg_gz_sim, "launch", "spawn.launch.py")),
         launch_arguments={
@@ -131,7 +120,6 @@ def generate_launch_description():
         }.items(),
     )
 
-    # стек Clover2: MAVROS, камеры, локализация по нашей карте маркеров
     clover2 = IncludeLaunchDescription(
         AnyLaunchDescriptionSource(
             os.path.join(get_package_share_directory("clover2_bringup"), "launch", "klever5.launch.xml")
@@ -149,7 +137,6 @@ def generate_launch_description():
         }.items(),
     )
 
-    # GUI Gazebo следует за дроном (для записи видео)
     follow = TimerAction(
         period=20.0,
         actions=[

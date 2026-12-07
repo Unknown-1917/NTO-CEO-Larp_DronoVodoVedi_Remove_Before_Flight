@@ -1,6 +1,3 @@
-#!/usr/bin/env python3
-"""Генерация карты ArUco и текстур маркеров из config/arena.yaml."""
-
 from __future__ import annotations
 
 import argparse
@@ -10,9 +7,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from lep_common import ARENA_CONFIG, GENERATED_DIR, sdf  # noqa: E402
-from lep_common.aruco_grid import map_yaml_text, verify_textures, write_marker_textures  # noqa: E402
-from lep_common.config import load_arena  # noqa: E402
+from lep_common import ARENA_CONFIG, GENERATED_DIR, sdf
+from lep_common.aruco_grid import map_yaml_text, verify_textures, write_marker_textures
+from lep_common.config import load_arena
 
 TEXTURE_URI = "model://aruco_markers/m_{id}.png"
 
@@ -24,7 +21,6 @@ def build_assets(arena, out_dir: Path = GENERATED_DIR) -> dict:
     (tex_dir / "model.config").write_text(
         sdf.model_config("aruco_markers", "Текстуры ArUco-маркеров арены (PNG)", "model.sdf"), encoding="utf-8"
     )
-    # model.sdf нужен только чтобы каталог считался моделью
     (tex_dir / "model.sdf").write_text(
         '<?xml version="1.0" ?>\n<sdf version="1.9"><model name="aruco_markers"><static>true</static></model></sdf>\n',
         encoding="utf-8",
@@ -49,7 +45,6 @@ def build_assets(arena, out_dir: Path = GENERATED_DIR) -> dict:
 
 
 def verify_consistency(arena, paths: dict) -> list:
-    """Сверка карты (YAML) и моделей мира (SDF): id, координаты, размеры."""
     errors = []
     map_text = paths["map"].read_text(encoding="utf-8")
     sdf_text = paths["sdf_part"].read_text(encoding="utf-8")
@@ -101,7 +96,7 @@ def main() -> int:
     errors = verify_consistency(arena, paths)
     try:
         errors += verify_textures(arena, paths["textures"])
-    except RuntimeError as exc:  # нет aruco в cv2
+    except RuntimeError as exc:
         print(f"[arena] ПРЕДУПРЕЖДЕНИЕ: проверка текстур пропущена: {exc}")
     if errors:
         print("[arena] ОШИБКИ согласования:")
