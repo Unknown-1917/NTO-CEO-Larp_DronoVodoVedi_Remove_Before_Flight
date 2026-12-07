@@ -255,7 +255,6 @@ function drawTower(t) {
   ctx.moveTo(X(t.x - a[0] * 0.6), Y(t.y - a[1] * 0.6));
   ctx.lineTo(X(t.x + a[0] * 0.6), Y(t.y + a[1] * 0.6));
   ctx.stroke();
-  // лицевая сторона (табличка)
   ctx.strokeStyle = "#1565ff"; ctx.lineWidth = 5;
   ctx.beginPath();
   ctx.moveTo(X(t.x + f[0] * 0.34 + a[0] * 0.1), Y(t.y + f[1] * 0.34 + a[1] * 0.1));
