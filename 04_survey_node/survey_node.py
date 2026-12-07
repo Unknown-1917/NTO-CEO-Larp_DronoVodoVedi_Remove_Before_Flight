@@ -441,7 +441,7 @@ class SurveyNode:
                 math.isfinite(v) for v in (pose.pose.position.x, pose.pose.position.y, pose.pose.position.z)
             )
             if pose_ok or time.monotonic() - state_since > 10.0:
-                time.sleep(2.0)
+                time.sleep(6.0)
                 return
             time.sleep(0.2)
         raise MissionAbort("error", "FCU не готов: нет /mavros/state или дрон уже в полёте")
@@ -578,19 +578,42 @@ class SurveyNode:
                 pass
             time.sleep(0.3)
 
+    def _recover_fcu(self, timeout=40.0):
+        try:
+            self.drone.land()
+        except Exception:
+            pass
+        t0 = time.monotonic()
+        while time.monotonic() - t0 < timeout:
+            self._check()
+            try:
+                if not self.drone.is_armed():
+                    break
+            except Exception:
+                break
+            time.sleep(0.3)
+        time.sleep(4.0)
+
+    def _takeoff(self):
+        a = self.a
+        last = None
+        for attempt in range(3):
+            self._set("takeoff", "Ожидание FCU")
+            self._wait_fcu()
+            self._ensure_flight_mode()
+            self._set("takeoff", "Взлёт")
+            try:
+                self._nav(0.0, 0.0, a.takeoff_rel, frame="base_link", speed=0.6)
+                return
+            except NavigationAbortedError as e:
+                last = e
+                self.log.warn(f"взлёт не удался ({e}), попытка {attempt + 1}")
+                self._recover_fcu()
+        raise MissionAbort("error", f"взлёт не удался: {last}")
+
     def _mission_body(self):
         a = self.a
-        self._set("takeoff", "Ожидание FCU")
-        self._wait_fcu()
-        self._ensure_flight_mode()
-        self._set("takeoff", "Взлёт")
-        try:
-            self._nav(0.0, 0.0, a.takeoff_rel, frame="base_link", speed=0.6)
-        except NavigationAbortedError:
-            self.log.warn("повтор взлёта")
-            time.sleep(3.0)
-            self._wait_fcu()
-            self._nav(0.0, 0.0, a.takeoff_rel, frame="base_link", speed=0.6)
+        self._takeoff()
         p0 = self._wait_pose()
         self.start_xy = (p0.x, p0.y)
         self._nav(p0.x, p0.y, a.z_scan, yaw=0.0, speed=0.8)
