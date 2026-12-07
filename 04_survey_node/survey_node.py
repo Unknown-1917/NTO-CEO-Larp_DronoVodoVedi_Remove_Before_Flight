@@ -783,11 +783,7 @@ class SurveyNode:
         agree = sum(1 for n in TS.INSULATOR_NUMBERS if first[n] is not None and first[n] == second[n])
         self.log.info(f"опора #{rec.tower_id}: проверка {agree}/4")
 
-        def uncertain(n):
-            d = rec.decided(n)
-            return d is None or d[1] < 0.55
-
-        if agree < 4 or any(uncertain(n) for n in TS.INSULATOR_NUMBERS):
+        if agree < 4 or any(rec.decided(n) is None for n in TS.INSULATOR_NUMBERS):
             self.log.warn(f"опора #{rec.tower_id}: повторный осмотр")
             self._orbit_tower(rec)
 
@@ -810,9 +806,6 @@ class SurveyNode:
                     bgr, cam = self._camera_view(self.front_cam, "front")
                 except Exception:
                     continue
-                pl = LP.find_plate(bgr, cam, (rec.x, rec.y), n)
-                if pl.visible:
-                    rec.face = n
                 self._vote(rec, bgr, cam)
                 time.sleep(0.2)
             self._publish_insulators()
