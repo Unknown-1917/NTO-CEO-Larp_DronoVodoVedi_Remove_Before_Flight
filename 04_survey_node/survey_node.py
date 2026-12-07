@@ -46,6 +46,16 @@ from clover2_fcu_bridge import (
 from lep_msgs.msg import Insulator, InsulatorArray
 
 try:
+    from sensor_msgs.msg import Range
+except Exception:
+    Range = None
+
+try:
+    from sensor_msgs.msg import LaserScan
+except Exception:
+    LaserScan = None
+
+try:
     from mavros_msgs.msg import State
     from mavros_msgs.srv import CommandLong
 except Exception:
@@ -168,6 +178,17 @@ class SurveyNode:
             pose_qos = QoSProfile(depth=1, reliability=QoSReliabilityPolicy.BEST_EFFORT)
             self.drone.create_subscription(PoseStamped, "/mavros/local_position/pose", self._on_local_pose, pose_qos)
 
+        self._range_msg = None
+        self._scan_msg = None
+        self._range_points: List[Tuple[float, float, float]] = []
+        if Range is not None:
+            range_qos = QoSProfile(depth=1, reliability=QoSReliabilityPolicy.BEST_EFFORT)
+            for topic in ("/mavros/rangefinder_pub", "/rangefinder/range"):
+                self.drone.create_subscription(Range, topic, self._on_range, range_qos)
+        if LaserScan is not None:
+            scan_qos = QoSProfile(depth=1, reliability=QoSReliabilityPolicy.BEST_EFFORT)
+            self.drone.create_subscription(LaserScan, "/rangefinder/scan", self._on_scan, scan_qos)
+
         self.state = "idle"
         self.message = "Ожидание команды «Старт»"
         self.started_at: Optional[float] = None
@@ -187,6 +208,7 @@ class SurveyNode:
             self.pass_idx = 0
             self.start_xy = (0.0, 0.0)
             self.frame_counter = 0
+            self._range_points = []
 
     @property
     def running(self) -> bool:
@@ -365,6 +387,40 @@ class SurveyNode:
 
     def _on_local_pose(self, msg):
         self._local_pose = msg
+
+    def _on_range(self, msg):
+        self._range_msg = msg
+
+    def _on_scan(self, msg):
+        self._scan_msg = msg
+
+    def _sample_height(self, x, y, z):
+        dist = None
+        msg = getattr(self, "_range_msg", None)
+        if msg is not None:
+            try:
+                dist = float(msg.range)
+            except Exception:
+                dist = None
+        if dist is None:
+            scan = getattr(self, "_scan_msg", None)
+            if scan is not None:
+                vals = [float(r) for r in scan.ranges if math.isfinite(float(r)) and 0.0 < float(r) < 50.0]
+                if vals:
+                    dist = min(vals)
+        if dist is None or not math.isfinite(dist) or dist <= 0.0:
+            return
+        h = float(z) - dist
+        if -1.0 < h < 5.0:
+            self._range_points.append((float(x), float(y), h))
+
+    def _height_candidates(self):
+        pts = [(x, y) for x, y, h in getattr(self, "_range_points", []) if h > 0.35]
+        out = []
+        for x, y in pts:
+            if all(math.hypot(x - ox, y - oy) > 0.8 for ox, oy in out):
+                out.append((x, y))
+        return out
 
     def _wait_fcu(self, timeout=60.0):
         if not getattr(self, "_fcu_wait_enabled", False):
@@ -611,6 +667,7 @@ class SurveyNode:
             self._nav(x, y, z, yaw=0.0, speed=self.a.speed)
             self._sleep(self.a.settle_scan)
             self._capture_top(z)
+            self._sample_height(x, y, z)
             self.message = (f"Обзор сверху, проход {self.pass_idx + 1}: точка {i + 1}/{len(wps)}, "
                             f"найдено опор: {len(self._current_hyps())}")
         self.pass_idx += 1
@@ -655,6 +712,13 @@ class SurveyNode:
 
     def _finalize_hypotheses(self, expected: int):
         hyps = [h for h in self._current_hyps() if h.score >= 3]
+        zone = getattr(self, "arena", None)
+        for hx, hy in self._height_candidates():
+            if zone is not None and not zone.lep_zone.contains(hx, hy):
+                continue
+            if any(math.hypot(hx - h.x, hy - h.y) < 0.8 for h in hyps):
+                continue
+            hyps.append(LG.TowerHypothesis(hx, hy, (1.0, 0.0), 10, ("black", "black")))
         have = len([r for r in self.records if r.face_confirmed])
         hyps.sort(key=lambda h: -h.score)
         hyps = hyps[: max(0, expected - have)] if expected else hyps
