@@ -1,16 +1,10 @@
 #!/usr/bin/env bash
-# Первичная настройка симулятора. Запускать в виртуальной машине:
-#
-#     bash 01_simulator_setup/setup_simulator.sh [--seed N]
-#
-# Скрипт проверяет окружение, собирает lep_msgs, генерирует карту, модели и мир.
-set -eo pipefail   # без -u: setup.bash ROS использует неинициализированные переменные
+set -eo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SEED_ARG=()
 if [ "${1:-}" = "--seed" ] && [ -n "${2:-}" ]; then SEED_ARG=(--seed "$2"); fi
 
-# shellcheck disable=SC1091
 source "$REPO/env.sh"
 
 ok()   { echo -e "  \e[32m[OK]\e[0m $*"; }
@@ -40,7 +34,6 @@ mkdir -p "$REPO/ros_ws"
       --build-base "$REPO/ros_ws/build" --install-base "$REPO/ros_ws/install" \
       --symlink-install --event-handlers console_direct+ 2>&1 | tail -n 15
 )
-# shellcheck disable=SC1091
 source "$REPO/ros_ws/install/setup.bash"
 ros2 interface show lep_msgs/msg/InsulatorArray >/dev/null || fail "lep_msgs не собрался"
 ok "lep_msgs/InsulatorArray доступно"

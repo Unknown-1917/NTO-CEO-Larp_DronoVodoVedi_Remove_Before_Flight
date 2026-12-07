@@ -1,3 +1,4 @@
+#!/usr/bin/env bash
 MODEL="${1:-px4}"
 OFFSET="${FOLLOW_OFFSET:-x: -2.2, y: 0.0, z: 1.6}"
 
