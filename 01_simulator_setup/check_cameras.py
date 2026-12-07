@@ -1,6 +1,3 @@
-#!/usr/bin/env python3
-"""Проверка камер и TF. Запускать после старта симулятора."""
-
 import argparse
 import sys
 import time
@@ -9,17 +6,16 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from lep_common import GENERATED_DIR  # noqa: E402
+from lep_common import GENERATED_DIR  
 
-import cv2  # noqa: E402
-import rclpy  # noqa: E402
-import tf2_ros  # noqa: E402
-from cv_bridge import CvBridge  # noqa: E402
-from rclpy.node import Node  # noqa: E402
-from rclpy.qos import QoSProfile, QoSReliabilityPolicy  # noqa: E402
-from rclpy.time import Time  # noqa: E402
-from sensor_msgs.msg import CameraInfo, Image  # noqa: E402
-
+import cv2
+import rclpy
+import tf2_ros
+from cv_bridge import CvBridge
+from rclpy.node import Node
+from rclpy.qos import QoSProfile, QoSReliabilityPolicy
+from rclpy.time import Time
+from sensor_msgs.msg import CameraInfo, Image
 
 def quat_to_R(q):
     x, y, z, w = q
@@ -91,7 +87,7 @@ def main():
                 tr = buf.lookup_transform(candidate, frame, Time())
                 root = candidate
                 break
-            except Exception as e:  # noqa: BLE001
+            except Exception as e:
                 last_err = e
         if tr is None:
             line(False, f"TF base_link/odom/map -> {frame}: {last_err}")
